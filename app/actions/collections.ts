@@ -18,16 +18,16 @@ export async function createCollection(input: {
   icon?: string;
   fields: FieldDef[];
 }) {
-  // 服务端校验——永远不要只信前端
+  // 服务端校验
   if (!input.name.trim()) {
-    return { error: "名字不能为空" };
+    return { error: "Name cannot be empty" };
   }
   if (input.fields.length === 0) {
-    return { error: "至少需要一个字段" };
+    return { error: "Length cannot be zero" };
   }
   const keys = input.fields.map((f) => f.key);
   if (new Set(keys).size !== keys.length) {
-    return { error: "字段 key 不能重复" };
+    return { error: "key cannot be duplicated" };
   }
 
   const user = await getTestUser();
