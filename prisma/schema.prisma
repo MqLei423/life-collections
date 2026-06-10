@@ -1,0 +1,53 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id          String       @id @default(cuid())
+  email       String       @unique
+  createdAt   DateTime     @default(now())
+  collections Collection[]
+}
+
+model Collection {
+  id            String   @id @default(cuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name          String
+  icon          String?
+  coverImageUrl String?          // placeholder
+  mode          String   @default("log")  // "log" | "checklist"
+  fieldSchema   Json             
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  entries        Entry[]
+  checklistItems ChecklistItem[]
+}
+
+model Entry {
+  id           String     @id @default(cuid())
+  collectionId String
+  collection   Collection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+  data         Json
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  @@index([collectionId])
+}
+
+model ChecklistItem {
+  id           String     @id @default(cuid())
+  collectionId String
+  collection   Collection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+  data         Json
+  matchKey     String
+  createdAt    DateTime   @default(now())
+
+  @@index([collectionId])
+}
