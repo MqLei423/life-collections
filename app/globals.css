@@ -25,6 +25,10 @@ body {
   font-family: var(--font-geist-sans), system-ui, sans-serif;
 }
 
+button:not(:disabled) {
+  cursor: pointer;
+}
+
 input, select, textarea {
   color: var(--foreground);
   border: 1px solid var(--border);

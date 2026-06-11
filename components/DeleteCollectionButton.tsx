@@ -32,7 +32,7 @@ export default function DeleteCollectionButton({
     <button
       onClick={handleDelete}
       disabled={deleting}
-      className="text-sm text-red-500 hover:text-red-700 disabled:opacity-50 transition-colors"
+      className="text-sm text-red-500 hover:text-red-700 disabled:opacity-50 transition-colors cursor-pointer"
     >
       {deleting ? "Deleting..." : "Delete collection"}
     </button>

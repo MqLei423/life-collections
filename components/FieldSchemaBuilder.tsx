@@ -125,7 +125,7 @@ export default function FieldSchemaBuilder({ fields, onChange }: Props) {
         </select>
         <button
           onClick={addField}
-          className="btn-primary"
+          className="btn-primary cursor-pointer"
         >
           Add
         </button>
