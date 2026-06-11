@@ -6,6 +6,7 @@ import type { FieldDef } from "@/types/collection";
 import DeleteCollectionButton from "@/components/DeleteCollectionButton";
 import { computeStats } from "@/lib/stats";
 import StatCards from "@/components/StatCards";
+import Link from "next/link";
 
 export default async function CollectionDetailPage({
   params,
@@ -33,6 +34,13 @@ export default async function CollectionDetailPage({
 
   return (
     <div className="max-w-6xl mx-auto p-8">
+      <Link
+        href="/collections"
+        className="text-sm text-gray-500 hover:text-black transition-colors inline-block mb-4"
+      >
+        ← All collections
+      </Link>
+      
       <div className="mb-6 flex items-start justify-between">
         <div>
           <h1 className="text-2xl font-semibold" style={{ color: "var(--foreground)" }}>{collection.name}</h1>
