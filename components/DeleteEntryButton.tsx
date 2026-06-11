@@ -21,7 +21,7 @@ export default function DeleteEntryButton({
   return (
     <button
       onClick={handleDelete}
-      className="text-xs text-red-500 hover:text-red-700"
+      className="text-xs text-orange-400 hover:text-red-700"
     >
       Delete
     </button>

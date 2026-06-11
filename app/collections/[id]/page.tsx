@@ -67,12 +67,10 @@ export default async function CollectionDetailPage({
                       </td>
                     ))}
                     <td className="px-4 py-3">
-                      <span className="opacity-0 group-hover:opacity-100 transition-opacity">
-                        <DeleteEntryButton
-                          entryId={entry.id}
-                          collectionId={collection.id}
-                        />
-                      </span>
+                      <DeleteEntryButton
+                        entryId={entry.id}
+                        collectionId={collection.id}
+                      />
                     </td>
                   </tr>
                 );
