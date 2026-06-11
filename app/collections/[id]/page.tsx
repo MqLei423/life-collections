@@ -23,60 +23,70 @@ export default async function CollectionDetailPage({
   const fields = collection.fieldSchema as unknown as FieldDef[];
 
   return (
-    <div className="max-w-5xl mx-auto p-8 space-y-8">
-      <div>
+    <div className="max-w-6xl mx-auto p-8">
+      <div className="mb-6">
         <h1 className="text-2xl font-bold">{collection.name}</h1>
         <p className="text-sm text-gray-500 mt-1">
           {collection.entries.length} entries
         </p>
       </div>
 
-      <DynamicEntryForm collectionId={collection.id} fields={fields} />
-
-      {/* Entries table, columns derived from fieldSchema */}
-      <div className="overflow-x-auto border rounded-xl">
-        <table className="w-full text-sm">
-          <thead className="bg-gray-50">
-            <tr>
-              {fields.map((f) => (
-                <th key={f.key} className="text-left font-medium px-4 py-3">
-                  {f.label}
-                </th>
-              ))}
-              <th className="px-4 py-3 w-16"></th>
-            </tr>
-          </thead>
-          <tbody>
-            {collection.entries.map((entry) => {
-              const data = entry.data as Record<string, unknown>;
-              return (
-                <tr key={entry.id} className="border-t">
-                  {fields.map((f) => (
-                    <td key={f.key} className="px-4 py-3">
-                      {renderCell(data[f.key], f)}
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-6 items-start">
+        {/* Left: entries table */}
+        <div className="overflow-x-auto bg-white border rounded-xl">
+          <table className="w-full text-sm">
+            <thead className="bg-gray-50 text-xs uppercase tracking-wide text-gray-500">
+              <tr>
+                {fields.map((f) => (
+                  <th key={f.key} className="text-left font-medium px-4 py-3.5">
+                    {f.label}
+                  </th>
+                ))}
+                <th className="px-4 py-3.5 w-16"></th>
+              </tr>
+            </thead>
+            <tbody>
+              {collection.entries.map((entry) => {
+                const data = entry.data as Record<string, unknown>;
+                return (
+                  <tr
+                    key={entry.id}
+                    className="border-t group hover:bg-gray-50 transition-colors"
+                  >
+                    {fields.map((f) => (
+                      <td key={f.key} className="px-4 py-3">
+                        {renderCell(data[f.key], f)}
+                      </td>
+                    ))}
+                    <td className="px-4 py-3">
+                      <span className="opacity-0 group-hover:opacity-100 transition-opacity">
+                        <DeleteEntryButton
+                          entryId={entry.id}
+                          collectionId={collection.id}
+                        />
+                      </span>
                     </td>
-                  ))}
-                  <td className="px-4 py-3">
-                    <DeleteEntryButton
-                      entryId={entry.id}
-                      collectionId={collection.id}
-                    />
+                  </tr>
+                );
+              })}
+              {collection.entries.length === 0 && (
+                <tr>
+                  <td
+                    colSpan={fields.length + 1}
+                    className="px-4 py-10 text-center text-gray-400"
+                  >
+                    No entries yet. Add your first one on the right.
                   </td>
                 </tr>
-              );
-            })}
-            {collection.entries.length === 0 && (
-              <tr>
-                <td
-                  colSpan={fields.length + 1}
-                  className="px-4 py-10 text-center text-gray-400"
-                >
-                  No entries yet. Add your first one above.
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
+              )}
+            </tbody>
+          </table>
+        </div>
+
+        {/* Right: sticky entry form */}
+        <div className="lg:sticky lg:top-20">
+          <DynamicEntryForm collectionId={collection.id} fields={fields} />
+        </div>
       </div>
     </div>
   );

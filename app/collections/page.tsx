@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import type { FieldDef } from "@/types/collection";
+import { gradientFor } from "@/lib/gradient";
 
 export default async function CollectionsPage() {
   const collections = await prisma.collection.findMany({
@@ -27,16 +28,20 @@ export default async function CollectionsPage() {
             <Link
               key={c.id}
               href={`/collections/${c.id}`}
-              className="border rounded-xl p-5 hover:shadow-md transition-shadow"
+              className="group bg-white border rounded-xl p-5 hover:shadow-lg hover:-translate-y-0.5 transition-all"
             >
-              {/* Cover placeholder: first letter + gradient.
-                  Swap for an S3 image later via coverImageUrl. */}
-              <div className="h-24 rounded-lg bg-gradient-to-br from-indigo-400 to-purple-500 flex items-center justify-center mb-3">
-                <span className="text-4xl text-white font-bold">
+              <div
+                className={`h-24 rounded-lg bg-gradient-to-br ${gradientFor(
+                  c.name
+                )} flex items-center justify-center mb-3`}
+              >
+                <span className="text-4xl text-white font-bold drop-shadow">
                   {c.name.charAt(0).toUpperCase()}
                 </span>
               </div>
-              <h2 className="font-semibold">{c.name}</h2>
+              <h2 className="font-semibold group-hover:text-teal-700 transition-colors">
+                {c.name}
+              </h2>
               <p className="text-sm text-gray-500 mt-1">
                 {c._count.entries} entries · {fields.length} fields
               </p>
