@@ -35,8 +35,8 @@ export default async function CollectionDetailPage({
     <div className="max-w-6xl mx-auto p-8">
       <div className="mb-6 flex items-start justify-between">
         <div>
-          <h1 className="text-2xl font-bold">{collection.name}</h1>
-          <p className="text-sm text-gray-500 mt-1">
+          <h1 className="text-2xl font-semibold" style={{ color: "var(--foreground)" }}>{collection.name}</h1>
+          <p className="text-sm mt-1" style={{ color: "var(--muted)" }}>
             {collection.entries.length} entries
           </p>
         </div>
@@ -53,9 +53,9 @@ export default async function CollectionDetailPage({
 
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-6 items-start">
         {/* Left: entries table */}
-        <div className="overflow-x-auto bg-white border rounded-xl">
+        <div className="overflow-x-auto bg-white rounded-2xl" style={{ border: "1px solid var(--border)" }}>
           <table className="w-full text-sm">
-            <thead className="bg-gray-50 text-xs uppercase tracking-wide text-gray-500">
+            <thead className="text-xs uppercase tracking-wider" style={{ background: "var(--surface)", color: "var(--muted)" }}>
               <tr>
                 {fields.map((f) => (
                   <th key={f.key} className="text-left font-medium px-4 py-3.5">
@@ -71,7 +71,8 @@ export default async function CollectionDetailPage({
                 return (
                   <tr
                     key={entry.id}
-                    className="border-t group hover:bg-gray-50 transition-colors"
+                    className="entry-row transition-colors"
+                    style={{ borderTop: "1px solid var(--border)" }}
                   >
                     {fields.map((f) => (
                       <td key={f.key} className="px-4 py-3">
@@ -91,7 +92,8 @@ export default async function CollectionDetailPage({
                 <tr>
                   <td
                     colSpan={fields.length + 1}
-                    className="px-4 py-10 text-center text-gray-400"
+                    className="px-4 py-10 text-center"
+                    style={{ color: "var(--muted)" }}
                   >
                     No entries yet. Add your first one on the right.
                   </td>

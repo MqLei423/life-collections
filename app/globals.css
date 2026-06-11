@@ -1,14 +1,15 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-  --muted: #78716c;
-  --border: #e7e5e4;
+  --background: #faf8f5;        /* warm cream */
+  --foreground: #2c2825;        /* warm near-black */
+  --muted: #9b9189;             /* warm gray */
+  --border: #e4ddd6;            /* warm taupe */
   --card: #ffffff;
-  --accent: #0d9488;        /* teal — travel-ish, calm */
-  --accent-hover: #0f766e;
-  --accent-soft: #ccfbf1;
+  --surface: #f3ede7;           /* subtle warm surface */
+  --accent: #7c9e8d;            /* sage green — calm, earthy */
+  --accent-hover: #6a8a7a;
+  --accent-soft: #e8f1ed;
 }
 
 @theme inline {
@@ -18,9 +19,43 @@
   --font-mono: var(--font-geist-mono);
 }
 
-
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+}
+
+input, select, textarea {
+  color: var(--foreground);
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: #fff;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent);
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+  border-radius: 0.5rem;
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  transition: background 0.15s;
+}
+
+.btn-primary:hover {
+  background: var(--accent-hover);
+}
+
+.btn-primary:disabled {
+  opacity: 0.5;
+}
+
+.entry-row:hover {
+  background: var(--surface);
 }

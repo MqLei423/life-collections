@@ -35,8 +35,8 @@ export default function DynamicEntryForm({ collectionId, fields }: Props) {
   }
 
   return (
-    <div className="border rounded-xl p-5 space-y-4">
-      <h2 className="font-semibold">Add Entry</h2>
+    <div className="bg-white rounded-2xl p-5 space-y-4" style={{ border: "1px solid var(--border)" }}>
+      <h2 className="font-medium" style={{ color: "var(--foreground)" }}>Add Entry</h2>
 
       {fields.map((f) => (
         <FieldInput
@@ -52,7 +52,7 @@ export default function DynamicEntryForm({ collectionId, fields }: Props) {
       <button
         onClick={handleSubmit}
         disabled={saving}
-        className="bg-black text-white rounded px-5 py-2 disabled:opacity-50"
+        className="btn-primary"
       >
         {saving ? "Saving..." : "Add"}
       </button>
@@ -71,7 +71,7 @@ function FieldInput({
   value: unknown;
   onChange: (v: unknown) => void;
 }) {
-  const base = "mt-1 border rounded px-3 py-2 w-full";
+  const base = "mt-1 rounded-lg px-3 py-2 w-full bg-white transition-colors";
 
   switch (field.type) {
     case "text":

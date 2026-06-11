@@ -27,19 +27,19 @@ export default function NewCollectionPage() {
 
   return (
     <div className="max-w-2xl mx-auto p-8">
-      <h1 className="text-2xl font-bold mb-6">New Collection</h1>
+      <h1 className="text-2xl font-semibold mb-6" style={{ color: "var(--foreground)" }}>New Collection</h1>
 
       <label className="block mb-6">
-        <span className="text-sm font-medium">Name</span>
+        <span className="text-sm font-medium" style={{ color: "var(--foreground)" }}>Name</span>
         <input
-          className="mt-1 border rounded px-3 py-2 w-full"
+          className="mt-1 px-3 py-2 w-full"
           placeholder="e.g. Conrad Hotels"
           value={name}
           onChange={(e) => setName(e.target.value)}
         />
       </label>
 
-      <h2 className="text-sm font-medium mb-2">Fields</h2>
+      <h2 className="text-sm font-medium mb-3" style={{ color: "var(--foreground)" }}>Fields</h2>
       <FieldSchemaBuilder fields={fields} onChange={setFields} />
 
       {error && <p className="mt-4 text-sm text-red-500">{error}</p>}
@@ -47,7 +47,7 @@ export default function NewCollectionPage() {
       <button
         onClick={handleSave}
         disabled={saving}
-        className="mt-6 bg-black text-white rounded px-6 py-2 disabled:opacity-50"
+        className="btn-primary mt-6"
       >
         {saving ? "Saving..." : "Create"}
       </button>
