@@ -1,0 +1,160 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { createEntry } from "@/app/actions/entries";
+import type { FieldDef } from "@/types/collection";
+
+interface Props {
+  collectionId: string;
+  fields: FieldDef[];
+}
+
+export default function DynamicEntryForm({ collectionId, fields }: Props) {
+  const router = useRouter();
+  const [data, setData] = useState<Record<string, unknown>>({});
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+
+  function setValue(key: string, value: unknown) {
+    setData((prev) => ({ ...prev, [key]: value }));
+  }
+
+  async function handleSubmit() {
+    setSaving(true);
+    setError("");
+    const result = await createEntry({ collectionId, data });
+    if (result.error) {
+      setError(result.error);
+      setSaving(false);
+      return;
+    }
+    setData({}); // reset form for quick consecutive entries
+    setSaving(false);
+    router.refresh();
+  }
+
+  return (
+    <div className="border rounded-xl p-5 space-y-4">
+      <h2 className="font-semibold">Add Entry</h2>
+
+      {fields.map((f) => (
+        <FieldInput
+          key={f.key}
+          field={f}
+          value={data[f.key]}
+          onChange={(v) => setValue(f.key, v)}
+        />
+      ))}
+
+      {error && <p className="text-sm text-red-500">{error}</p>}
+
+      <button
+        onClick={handleSubmit}
+        disabled={saving}
+        className="bg-black text-white rounded px-5 py-2 disabled:opacity-50"
+      >
+        {saving ? "Saving..." : "Add"}
+      </button>
+    </div>
+  );
+}
+
+// Renders the right input control for a given field type.
+// This switch is the heart of the dynamic form.
+function FieldInput({
+  field,
+  value,
+  onChange,
+}: {
+  field: FieldDef;
+  value: unknown;
+  onChange: (v: unknown) => void;
+}) {
+  const base = "mt-1 border rounded px-3 py-2 w-full";
+
+  switch (field.type) {
+    case "text":
+      return (
+        <label className="block">
+          <span className="text-sm font-medium">{field.label}</span>
+          <input
+            className={base}
+            value={(value as string) ?? ""}
+            onChange={(e) => onChange(e.target.value)}
+          />
+        </label>
+      );
+
+    case "number":
+      return (
+        <label className="block">
+          <span className="text-sm font-medium">{field.label}</span>
+          <input
+            type="number"
+            className={base}
+            value={(value as number) ?? ""}
+            onChange={(e) =>
+              onChange(e.target.value === "" ? "" : Number(e.target.value))
+            }
+          />
+        </label>
+      );
+
+    case "date":
+      return (
+        <label className="block">
+          <span className="text-sm font-medium">{field.label}</span>
+          <input
+            type="date"
+            className={base}
+            value={(value as string) ?? ""}
+            onChange={(e) => onChange(e.target.value)}
+          />
+        </label>
+      );
+
+    case "select":
+      return (
+        <label className="block">
+          <span className="text-sm font-medium">{field.label}</span>
+          <select
+            className={base}
+            value={(value as string) ?? ""}
+            onChange={(e) => onChange(e.target.value)}
+          >
+            <option value="">-- select --</option>
+            {field.options?.map((opt) => (
+              <option key={opt} value={opt}>
+                {opt}
+              </option>
+            ))}
+          </select>
+        </label>
+      );
+
+    case "rating":
+      return (
+        <div>
+          <span className="text-sm font-medium">{field.label}</span>
+          <div className="mt-1 flex gap-1">
+            {[1, 2, 3, 4, 5].map((n) => (
+              <button
+                key={n}
+                type="button"
+                onClick={() => onChange(n === value ? null : n)}
+                className={`text-2xl ${
+                  (value as number) >= n ? "text-yellow-400" : "text-gray-300"
+                }`}
+              >
+                ★
+              </button>
+            ))}
+          </div>
+        </div>
+      );
+
+    default:
+      return null;
+  }
+}

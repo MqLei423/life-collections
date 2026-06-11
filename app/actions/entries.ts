@@ -1,0 +1,48 @@
+"use server";
+
+import { prisma } from "@/lib/prisma";
+import { revalidatePath } from "next/cache";
+import type { FieldDef } from "@/types/collection";
+
+export async function createEntry(input: {
+  collectionId: string;
+  data: Record<string, unknown>;
+}) {
+  // Validate against the collection's fieldSchema
+  const collection = await prisma.collection.findUnique({
+    where: { id: input.collectionId },
+  });
+  if (!collection) {
+    return { error: "Collection not found" };
+  }
+
+  const fields = collection.fieldSchema as unknown as FieldDef[];
+  const validKeys = new Set(fields.map((f) => f.key));
+
+  // Strip any keys that are not defined in the schema
+  const cleanData: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(input.data)) {
+    if (validKeys.has(key) && value !== "" && value !== null) {
+      cleanData[key] = value;
+    }
+  }
+
+  const entry = await prisma.entry.create({
+    data: {
+      collectionId: input.collectionId,
+      data: cleanData as any,
+    },
+  });
+
+  revalidatePath(`/collections/${input.collectionId}`);
+  return { entry };
+}
+
+export async function deleteEntry(input: {
+  entryId: string;
+  collectionId: string;
+}) {
+  await prisma.entry.delete({ where: { id: input.entryId } });
+  revalidatePath(`/collections/${input.collectionId}`);
+  return { ok: true };
+}
