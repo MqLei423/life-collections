@@ -45,3 +45,13 @@ export async function createCollection(input: {
   revalidatePath("/collections");
   return { collection };
 }
+
+export async function deleteCollection(input: { collectionId: string }) {
+  // Cascade in the schema also removes all entries + checklist items
+  await prisma.collection.delete({
+    where: { id: input.collectionId },
+  });
+
+  revalidatePath("/collections");
+  return { ok: true };
+}

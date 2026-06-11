@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import DynamicEntryForm from "@/components/DynamicEntryForm";
 import DeleteEntryButton from "@/components/DeleteEntryButton";
 import type { FieldDef } from "@/types/collection";
+import DeleteCollectionButton from "@/components/DeleteCollectionButton";
 
 export default async function CollectionDetailPage({
   params,
@@ -24,11 +25,18 @@ export default async function CollectionDetailPage({
 
   return (
     <div className="max-w-6xl mx-auto p-8">
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold">{collection.name}</h1>
-        <p className="text-sm text-gray-500 mt-1">
-          {collection.entries.length} entries
-        </p>
+      <div className="mb-6 flex items-start justify-between">
+        <div>
+          <h1 className="text-2xl font-bold">{collection.name}</h1>
+          <p className="text-sm text-gray-500 mt-1">
+            {collection.entries.length} entries
+          </p>
+        </div>
+        <DeleteCollectionButton
+          collectionId={collection.id}
+          collectionName={collection.name}
+          entryCount={collection.entries.length}
+        />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-6 items-start">
