@@ -3,14 +3,14 @@
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import type { FieldDef } from "@/types/collection";
+import { auth } from "@/auth";
 
-// 临时方案：登录做好之前，所有数据都挂在这个测试用户下
-async function getTestUser() {
-  return prisma.user.upsert({
-    where: { email: "simon@test.com" },
-    update: {},
-    create: { email: "simon@test.com" },
-  });
+async function getCurrentUser() {
+  const session = await auth();
+  if (!session?.user?.id) {
+    throw new Error("Not authenticated");
+  }
+  return { id: session.user.id };
 }
 
 export async function createCollection(input: {
@@ -30,7 +30,7 @@ export async function createCollection(input: {
     return { error: "key cannot be duplicated" };
   }
 
-  const user = await getTestUser();
+  const user = await getCurrentUser();
 
   const collection = await prisma.collection.create({
     data: {

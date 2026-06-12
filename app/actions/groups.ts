@@ -2,14 +2,14 @@
 
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
+import { auth } from "@/auth";
 
-// Temp user helper — same pattern as collections, swap for real auth later
-async function getTestUser() {
-  return prisma.user.upsert({
-    where: { email: "simon@test.com" },
-    update: {},
-    create: { email: "simon@test.com" },
-  });
+async function getCurrentUser() {
+  const session = await auth();
+  if (!session?.user?.id) {
+    throw new Error("Not authenticated");
+  }
+  return { id: session.user.id };
 }
 
 export async function createGroup(input: { name: string }) {
@@ -17,7 +17,7 @@ export async function createGroup(input: { name: string }) {
     return { error: "Name cannot be empty" };
   }
 
-  const user = await getTestUser();
+  const user = await getCurrentUser();
 
   const group = await prisma.group.create({
     data: {
