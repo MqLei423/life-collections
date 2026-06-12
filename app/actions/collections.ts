@@ -3,15 +3,7 @@
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import type { FieldDef } from "@/types/collection";
-import { auth } from "@/auth";
-
-async function getCurrentUser() {
-  const session = await auth();
-  if (!session?.user?.id) {
-    throw new Error("Not authenticated");
-  }
-  return { id: session.user.id };
-}
+import { requireUserId, requireOwnedCollection } from "@/lib/owner";
 
 export async function createCollection(input: {
   name: string;
@@ -30,11 +22,11 @@ export async function createCollection(input: {
     return { error: "key cannot be duplicated" };
   }
 
-  const user = await getCurrentUser();
+  const userId = await requireUserId();
 
   const collection = await prisma.collection.create({
     data: {
-      userId: user.id,
+      userId,
       name: input.name.trim(),
       icon: input.icon,
       mode: "log",
@@ -47,6 +39,7 @@ export async function createCollection(input: {
 }
 
 export async function deleteCollection(input: { collectionId: string }) {
+  await requireOwnedCollection(input.collectionId);
   // Cascade in the schema also removes all entries + checklist items
   await prisma.collection.delete({
     where: { id: input.collectionId },

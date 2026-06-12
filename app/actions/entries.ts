@@ -3,11 +3,13 @@
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import type { FieldDef } from "@/types/collection";
+import { requireOwnedCollection } from "@/lib/owner";
 
 export async function createEntry(input: {
   collectionId: string;
   data: Record<string, unknown>;
 }) {
+  await requireOwnedCollection(input.collectionId);
   // Validate against the collection's fieldSchema
   const collection = await prisma.collection.findUnique({
     where: { id: input.collectionId },
@@ -42,6 +44,7 @@ export async function deleteEntry(input: {
   entryId: string;
   collectionId: string;
 }) {
+  await requireOwnedCollection(input.collectionId);
   await prisma.entry.delete({ where: { id: input.entryId } });
   revalidatePath(`/collections/${input.collectionId}`);
   return { ok: true };

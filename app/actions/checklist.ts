@@ -3,12 +3,14 @@
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { normalizeMatch } from "@/lib/checklist";
+import { requireOwnedCollection } from "@/lib/owner";
 
 export async function setCollectionMode(input: {
   collectionId: string;
   mode: "log" | "checklist";
   matchFieldKey?: string | null;
 }) {
+  await requireOwnedCollection(input.collectionId);
   await prisma.collection.update({
     where: { id: input.collectionId },
     data: {
@@ -26,6 +28,7 @@ export async function addChecklistItem(input: {
   collectionId: string;
   label: string;
 }) {
+  await requireOwnedCollection(input.collectionId);
   const label = input.label.trim();
   if (!label) return { error: "Label cannot be empty" };
 
@@ -51,6 +54,7 @@ export async function deleteChecklistItem(input: {
   itemId: string;
   collectionId: string;
 }) {
+  await requireOwnedCollection(input.collectionId);
   await prisma.checklistItem.delete({ where: { id: input.itemId } });
   revalidatePath(`/collections/${input.collectionId}`);
   return { ok: true };
@@ -61,6 +65,7 @@ export async function deleteChecklistItem(input: {
 export async function seedChecklistFromEntries(input: {
   collectionId: string;
 }) {
+  await requireOwnedCollection(input.collectionId);
   const collection = await prisma.collection.findUnique({
     where: { id: input.collectionId },
     include: { entries: true, checklistItems: true },
