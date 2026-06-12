@@ -10,6 +10,7 @@ import Link from "next/link";
 import ChecklistModeControl from "@/components/ChecklistModeControl";
 import ChecklistPanel from "@/components/ChecklistPanel";
 import { computeChecklistProgress } from "@/lib/checklist";
+import { auth } from "@/auth";
 
 export default async function CollectionDetailPage({
   params,
@@ -17,9 +18,10 @@ export default async function CollectionDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-
+  const session = await auth();
+  
   const collection = await prisma.collection.findUnique({
-    where: { id },
+    where: { id, userId: session!.user.id },
     include: {
       entries: { orderBy: { createdAt: "desc" } },
       checklistItems: { orderBy: { createdAt: "asc" } },

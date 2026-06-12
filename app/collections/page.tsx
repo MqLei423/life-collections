@@ -3,11 +3,18 @@ import { prisma } from "@/lib/prisma";
 import type { FieldDef } from "@/types/collection";
 import GroupManager from "@/components/GroupManager";
 import CollectionCard from "@/components/CollectionCard";
+import { auth } from "@/auth";
+
+const session = await auth();
+const userId = session!.user.id;
 
 export default async function CollectionsPage() {
   const [groups, collections] = await Promise.all([
-    prisma.group.findMany({ orderBy: { createdAt: "asc" } }),
+    prisma.group.findMany({ 
+      where: { userId },
+      orderBy: { createdAt: "asc" } }),
     prisma.collection.findMany({
+      where: { userId },
       orderBy: { createdAt: "desc" },
       include: { _count: { select: { entries: true } } },
     }),
