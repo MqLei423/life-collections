@@ -5,10 +5,10 @@ import GroupManager from "@/components/GroupManager";
 import CollectionCard from "@/components/CollectionCard";
 import { auth } from "@/auth";
 
-const session = await auth();
-const userId = session!.user.id;
-
 export default async function CollectionsPage() {
+  const session = await auth();
+  const userId = session!.user.id;
+
   const [groups, collections] = await Promise.all([
     prisma.group.findMany({ 
       where: { userId },

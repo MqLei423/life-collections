@@ -45,7 +45,9 @@ export async function deleteEntry(input: {
   collectionId: string;
 }) {
   await requireOwnedCollection(input.collectionId);
-  await prisma.entry.delete({ where: { id: input.entryId } });
+  await prisma.entry.deleteMany({
+    where: { id: input.entryId, collectionId: input.collectionId },
+  });
   revalidatePath(`/collections/${input.collectionId}`);
   return { ok: true };
 }
