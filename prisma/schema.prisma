@@ -37,6 +37,7 @@ model Collection {
   updatedAt     DateTime @updatedAt
   groupId String?
   group   Group?  @relation(fields: [groupId], references: [id], onDelete: SetNull)
+  matchFieldKey String?
 
   entries        Entry[]
   checklistItems ChecklistItem[]
