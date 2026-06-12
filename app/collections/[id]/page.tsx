@@ -7,6 +7,9 @@ import DeleteCollectionButton from "@/components/DeleteCollectionButton";
 import { computeStats } from "@/lib/stats";
 import StatCards from "@/components/StatCards";
 import Link from "next/link";
+import ChecklistModeControl from "@/components/ChecklistModeControl";
+import ChecklistPanel from "@/components/ChecklistPanel";
+import { computeChecklistProgress } from "@/lib/checklist";
 
 export default async function CollectionDetailPage({
   params,
@@ -19,18 +22,30 @@ export default async function CollectionDetailPage({
     where: { id },
     include: {
       entries: { orderBy: { createdAt: "desc" } },
+      checklistItems: { orderBy: { createdAt: "asc" } },
     },
   });
 
   if (!collection) notFound();
 
   const fields = collection.fieldSchema as unknown as FieldDef[];
+
   const stats = computeStats(
-  fields,
-  collection.entries.map((e) => ({
-    data: e.data as Record<string, unknown>,
-  }))
-);
+    fields,
+    collection.entries.map((e) => ({
+      data: e.data as Record<string, unknown>,
+    }))
+  );
+
+  const progress = computeChecklistProgress(
+    collection.matchFieldKey,
+    collection.entries.map((e) => ({ data: e.data as Record<string, unknown> })),
+    collection.checklistItems.map((c) => ({
+      id: c.id,
+      data: c.data as Record<string, unknown>,
+      matchKey: c.matchKey,
+    }))
+  );
 
   return (
     <div className="max-w-6xl mx-auto p-8">
@@ -40,10 +55,15 @@ export default async function CollectionDetailPage({
       >
         ← All collections
       </Link>
-      
+
       <div className="mb-6 flex items-start justify-between">
         <div>
-          <h1 className="text-2xl font-semibold" style={{ color: "var(--foreground)" }}>{collection.name}</h1>
+          <h1
+            className="text-2xl font-semibold"
+            style={{ color: "var(--foreground)" }}
+          >
+            {collection.name}
+          </h1>
           <p className="text-sm mt-1" style={{ color: "var(--muted)" }}>
             {collection.entries.length} entries
           </p>
@@ -56,14 +76,39 @@ export default async function CollectionDetailPage({
       </div>
 
       <div className="mb-6">
+        <ChecklistModeControl
+          collectionId={collection.id}
+          mode={collection.mode}
+          matchFieldKey={collection.matchFieldKey}
+          fields={fields}
+        />
+      </div>
+
+      {collection.mode === "checklist" && (
+        <div className="mb-8">
+          <ChecklistPanel
+            collectionId={collection.id}
+            matchFieldKey={collection.matchFieldKey}
+            progress={progress}
+          />
+        </div>
+      )}
+
+      <div className="mb-6">
         <StatCards stats={stats} />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-6 items-start">
         {/* Left: entries table */}
-        <div className="overflow-x-auto bg-white rounded-2xl" style={{ border: "1px solid var(--border)" }}>
+        <div
+          className="overflow-x-auto bg-white rounded-2xl"
+          style={{ border: "1px solid var(--border)" }}
+        >
           <table className="w-full text-sm">
-            <thead className="text-xs uppercase tracking-wider" style={{ background: "var(--surface)", color: "var(--muted)" }}>
+            <thead
+              className="text-xs uppercase tracking-wider"
+              style={{ background: "var(--surface)", color: "var(--muted)" }}
+            >
               <tr>
                 {fields.map((f) => (
                   <th key={f.key} className="text-left font-medium px-4 py-3.5">

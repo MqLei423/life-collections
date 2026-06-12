@@ -1,0 +1,86 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { setCollectionMode } from "@/app/actions/checklist";
+import type { FieldDef } from "@/types/collection";
+
+export default function ChecklistModeControl({
+  collectionId,
+  mode,
+  matchFieldKey,
+  fields,
+}: {
+  collectionId: string;
+  mode: string;
+  matchFieldKey: string | null;
+  fields: FieldDef[];
+}) {
+  const router = useRouter();
+
+  // Only text/select fields make sense as an identity field
+  const matchableFields = fields.filter(
+    (f) => f.type === "text" || f.type === "select"
+  );
+
+  async function switchMode(next: "log" | "checklist") {
+    const defaultKey =
+      next === "checklist"
+        ? matchFieldKey ?? matchableFields[0]?.key ?? null
+        : null;
+    await setCollectionMode({ collectionId, mode: next, matchFieldKey: defaultKey });
+    router.refresh();
+  }
+
+  async function changeMatchField(key: string) {
+    await setCollectionMode({ collectionId, mode: "checklist", matchFieldKey: key });
+    router.refresh();
+  }
+
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <div
+        className="inline-flex rounded-lg overflow-hidden text-sm"
+        style={{ border: "1px solid var(--border)" }}
+      >
+        {(["log", "checklist"] as const).map((m) => (
+          <button
+            key={m}
+            onClick={() => switchMode(m)}
+            className="px-3 py-1.5 cursor-pointer transition-colors capitalize"
+            style={
+              mode === m
+                ? { background: "var(--accent)", color: "#fff" }
+                : { color: "var(--muted)" }
+            }
+          >
+            {m}
+          </button>
+        ))}
+      </div>
+
+      {mode === "checklist" && (
+        <label
+          className="flex items-center gap-2 text-sm"
+          style={{ color: "var(--muted)" }}
+        >
+          Collecting by
+          <select
+            value={matchFieldKey ?? ""}
+            onChange={(e) => changeMatchField(e.target.value)}
+            className="rounded px-2 py-1 text-sm cursor-pointer"
+            style={{ border: "1px solid var(--border)", color: "var(--foreground)" }}
+          >
+            {matchableFields.length === 0 && (
+              <option value="">No text/select field</option>
+            )}
+            {matchableFields.map((f) => (
+              <option key={f.key} value={f.key}>
+                {f.label}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+    </div>
+  );
+}
