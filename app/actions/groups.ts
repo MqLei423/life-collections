@@ -58,7 +58,16 @@ export async function moveCollection(input: {
   collectionId: string;
   groupId: string | null;
 }) {
-  await requireOwnedCollection(input.collectionId);
+  const userId = await requireOwnedCollection(input.collectionId);
+
+  if (input.groupId) {
+    const ownedGroup = await prisma.group.findFirst({
+      where: { id: input.groupId, userId },
+      select: { id: true },
+    });
+    if (!ownedGroup) return { error: "Group not found" };
+  }
+
   await prisma.collection.update({
     where: { id: input.collectionId },
     data: { groupId: input.groupId },

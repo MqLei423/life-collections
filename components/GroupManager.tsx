@@ -7,7 +7,7 @@ import { createGroup, deleteGroup } from "@/app/actions/groups";
 export default function GroupManager({
   groups,
 }: {
-  groups: { id: string; name: string }[];
+  groups: { id: string; name: string; depth?: number }[];
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -71,7 +71,10 @@ export default function GroupManager({
                   key={g.id}
                   className="flex items-center justify-between text-sm py-1"
                 >
-                  <span>{g.name}</span>
+                  <span>
+                    {"\u00A0\u00A0".repeat(Math.max(0, (g.depth ?? 1) - 1))}
+                    {g.name}
+                  </span>
                   <button
                     onClick={() => handleDelete(g.id)}
                     className="text-xs cursor-pointer hover:text-red-600 transition-colors"

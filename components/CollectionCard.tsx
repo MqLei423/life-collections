@@ -21,10 +21,14 @@ export default function CollectionCard({ collection, groupOptions }: Props) {
 
   async function handleMove(e: React.ChangeEvent<HTMLSelectElement>) {
     const value = e.target.value;
-    await moveCollection({
+    const res = await moveCollection({
       collectionId: collection.id,
       groupId: value === "" ? null : value,
     });
+    if (res?.error) {
+      alert(res.error);
+      return;
+    }
     router.refresh();
   }
 
@@ -68,6 +72,7 @@ export default function CollectionCard({ collection, groupOptions }: Props) {
         <option value="">Ungrouped</option>
         {groupOptions.map((g) => (
           <option key={g.id} value={g.id}>
+            {"\u00A0\u00A0".repeat(Math.max(0, g.depth - 1))}
             {g.name}
           </option>
         ))}

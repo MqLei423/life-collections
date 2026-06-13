@@ -1,0 +1,241 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import CollectionCard from "@/components/CollectionCard";
+import { createGroup, moveGroup } from "@/app/actions/groups";
+import { MAX_DEPTH } from "@/lib/groupTree";
+
+interface CardData {
+  id: string;
+  name: string;
+  groupId: string | null;
+  entryCount: number;
+  fieldCount: number;
+}
+
+interface TreeNode {
+  id: string;
+  name: string;
+  parentId: string | null;
+  children: TreeNode[];
+  collections: CardData[];
+}
+
+interface MoveOption {
+  id: string;
+  name: string;
+  depth: number;
+}
+
+export default function GroupTree({
+  tree,
+  ungrouped,
+  moveOptions,
+}: {
+  tree: TreeNode[];
+  ungrouped: CardData[];
+  moveOptions: MoveOption[];
+}) {
+  const router = useRouter();
+  // Default: every group expanded
+  const [expanded, setExpanded] = useState<Set<string>>(
+    () => new Set(moveOptions.map((o) => o.id))
+  );
+  const [actionsFor, setActionsFor] = useState<string | null>(null);
+  const [addingTo, setAddingTo] = useState<string | null>(null);
+  const [newName, setNewName] = useState("");
+
+  function toggle(id: string) {
+    setExpanded((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
+  async function handleAddSub(parentId: string) {
+    if (!newName.trim()) return;
+    const res = await createGroup({ name: newName, parentId });
+    if (res?.error) {
+      alert(res.error);
+      return;
+    }
+    setNewName("");
+    setAddingTo(null);
+    router.refresh();
+  }
+
+  async function handleMove(groupId: string, parentId: string | null) {
+    const res = await moveGroup({ groupId, parentId });
+    if (res?.error) alert(res.error);
+    setActionsFor(null);
+    router.refresh();
+  }
+
+  function renderNode(node: TreeNode, depth: number) {
+    const isOpen = expanded.has(node.id);
+    const canAddSub = depth < MAX_DEPTH;
+
+    return (
+      <div key={node.id} className="mb-1">
+        {/* Header */}
+        <div className="flex items-center gap-2 py-1.5">
+          <button
+            onClick={() => toggle(node.id)}
+            className="cursor-pointer text-lg leading-none w-8 h-8 shrink-0 rounded-md hover:bg-black/5 transition-colors flex items-center justify-center"
+            style={{ color: "var(--muted)" }}
+            aria-label={isOpen ? "Collapse" : "Expand"}
+          >
+            {isOpen ? "▾" : "▸"}
+          </button>
+          <span
+            className="text-xs font-semibold uppercase tracking-wide"
+            style={{ color: "var(--muted)" }}
+          >
+            {node.name}
+            <span className="ml-2 font-normal normal-case">
+              {node.collections.length + node.children.length}
+            </span>
+          </span>
+
+          <div className="relative ml-2">
+            <button
+              onClick={() => {
+                setActionsFor(actionsFor === node.id ? null : node.id);
+                setAddingTo(null);
+              }}
+              className="w-8 h-8 rounded-md cursor-pointer hover:bg-black/5 transition-colors flex items-center justify-center text-lg leading-none"
+              style={{ color: "var(--muted)" }}
+              aria-label={`Show actions for ${node.name}`}
+              title="Move group"
+            >
+              ...
+            </button>
+            {actionsFor === node.id && (
+              <div
+                className="absolute left-0 top-9 z-10 flex w-52 flex-col items-stretch gap-2 rounded-lg bg-white p-3 shadow-lg"
+                style={{
+                  border: "1px solid var(--border)",
+                }}
+              >
+                {canAddSub && (
+                  <button
+                    onClick={() => {
+                      setAddingTo(addingTo === node.id ? null : node.id);
+                      setActionsFor(null);
+                      setNewName("");
+                    }}
+                    className="text-left text-xs cursor-pointer hover:bg-black/5 rounded px-2 py-1.5"
+                    style={{ color: "var(--accent)" }}
+                  >
+                    + Sub
+                  </button>
+                )}
+                <select
+                  value=""
+                  onChange={(e) =>
+                    handleMove(
+                      node.id,
+                      e.target.value === "__top" ? null : e.target.value
+                    )
+                  }
+                  className="w-full text-xs rounded px-2 py-1.5 cursor-pointer"
+                  style={{
+                    border: "1px solid var(--border)",
+                    color: "var(--muted)",
+                  }}
+                >
+                  <option value="">Move...</option>
+                  <option value="__top">Top level</option>
+                  {moveOptions
+                    .filter((o) => o.id !== node.id)
+                    .map((o) => (
+                      <option key={o.id} value={o.id}>
+                        {"\u00A0\u00A0".repeat(Math.max(0, o.depth - 1))}
+                        {o.name}
+                      </option>
+                    ))}
+                </select>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Add-subgroup inline input */}
+        {addingTo === node.id && (
+          <div className="flex gap-2 my-2 ml-6">
+            <input
+              autoFocus
+              className="rounded px-2 py-1 text-sm"
+              style={{ border: "1px solid var(--border)" }}
+              placeholder="Subgroup name"
+              value={newName}
+              onChange={(e) => setNewName(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && handleAddSub(node.id)}
+            />
+            <button
+              onClick={() => handleAddSub(node.id)}
+              className="text-white rounded px-3 py-1 text-sm cursor-pointer shrink-0"
+              style={{ background: "var(--accent)" }}
+            >
+              Add
+            </button>
+          </div>
+        )}
+
+        {/* Body: collections + child groups, indented one level */}
+        {isOpen && (
+          <div className="ml-6">
+            {node.collections.length > 0 && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 my-2">
+                {node.collections.map((c) => (
+                  <CollectionCard
+                    key={c.id}
+                    collection={c}
+                    groupOptions={moveOptions}
+                  />
+                ))}
+              </div>
+            )}
+            {node.children.map((child) => renderNode(child, depth + 1))}
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div>
+      {tree.map((root) => renderNode(root, 1))}
+
+      {/* Ungrouped */}
+      <div className="mt-8">
+        <div className="flex items-center gap-2 py-1.5">
+          <span className="w-4 shrink-0" />
+          <span
+            className="text-xs font-semibold uppercase tracking-wide"
+            style={{ color: "var(--muted)" }}
+          >
+            Ungrouped
+            <span className="ml-2 font-normal normal-case">
+              {ungrouped.length}
+            </span>
+          </span>
+        </div>
+        {ungrouped.length > 0 && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 ml-6 mt-2">
+            {ungrouped.map((c) => (
+              <CollectionCard
+                key={c.id}
+                collection={c}
+                groupOptions={moveOptions}
+              />
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
