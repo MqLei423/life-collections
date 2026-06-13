@@ -3,19 +3,34 @@
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { requireUserId, requireOwnedCollection } from "@/lib/owner";
+import { depthOf, heightOf, descendantIds, MAX_DEPTH } from "@/lib/groupTree";
 
-export async function createGroup(input: { name: string }) {
-  if (!input.name.trim()) {
-    return { error: "Name cannot be empty" };
-  }
+export async function createGroup(input: {
+  name: string;
+  parentId?: string | null;
+}) {
+  const name = input.name.trim();
+  if (!name) return { error: "Name cannot be empty" };
 
   const userId = await requireUserId();
 
+  if (input.parentId) {
+    // Fetch the user's groups; if parent isn't among them, it's not owned
+    const groups = await prisma.group.findMany({
+      where: { userId },
+      select: { id: true, parentId: true },
+    });
+    if (!groups.some((g) => g.id === input.parentId)) {
+      return { error: "Parent group not found" };
+    }
+    const parentById = new Map(groups.map((g) => [g.id, g.parentId]));
+    if (depthOf(input.parentId, parentById) + 1 > MAX_DEPTH) {
+      return { error: `Groups can only nest ${MAX_DEPTH} levels deep` };
+    }
+  }
+
   const group = await prisma.group.create({
-    data: {
-      userId,
-      name: input.name.trim(),
-    },
+    data: { userId, name, parentId: input.parentId ?? null },
   });
 
   revalidatePath("/collections");
@@ -49,6 +64,73 @@ export async function moveCollection(input: {
     data: { groupId: input.groupId },
   });
 
+  revalidatePath("/collections");
+  return { ok: true };
+}
+
+export async function moveGroup(input: {
+  groupId: string;
+  parentId: string | null;
+}) {
+  const userId = await requireUserId();
+
+  const groups = await prisma.group.findMany({
+    where: { userId },
+    select: { id: true, parentId: true },
+  });
+  const ids = new Set(groups.map((g) => g.id));
+
+  // The group being moved must belong to the user
+  if (!ids.has(input.groupId)) {
+    throw new Error("Not found or not authorized");
+  }
+
+  // Moving to top level: depth can only shrink, always allowed
+  if (input.parentId === null) {
+    await prisma.group.update({
+      where: { id: input.groupId },
+      data: { parentId: null },
+    });
+    revalidatePath("/collections");
+    return { ok: true };
+  }
+
+  // Target must also belong to the user
+  if (!ids.has(input.parentId)) {
+    throw new Error("Not found or not authorized");
+  }
+
+  const parentById = new Map(groups.map((g) => [g.id, g.parentId]));
+  const childrenByParent = new Map<string, string[]>();
+  for (const g of groups) {
+    if (g.parentId) {
+      const arr = childrenByParent.get(g.parentId) ?? [];
+      arr.push(g.id);
+      childrenByParent.set(g.parentId, arr);
+    }
+  }
+
+  // Cycle prevention
+  if (input.parentId === input.groupId) {
+    return { error: "A group can't be its own parent" };
+  }
+  if (descendantIds(input.groupId, childrenByParent).has(input.parentId)) {
+    return { error: "Can't move a group into one of its own subgroups" };
+  }
+
+  // Depth: target's depth + moved subtree's height must fit
+  if (
+    depthOf(input.parentId, parentById) +
+      heightOf(input.groupId, childrenByParent) >
+    MAX_DEPTH
+  ) {
+    return { error: `That would exceed ${MAX_DEPTH} levels of nesting` };
+  }
+
+  await prisma.group.update({
+    where: { id: input.groupId },
+    data: { parentId: input.parentId },
+  });
   revalidatePath("/collections");
   return { ok: true };
 }

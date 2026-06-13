@@ -59,6 +59,9 @@ model Group {
   userId      String
   user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
   name        String
+  parentId    String?
+  parent      Group?       @relation("GroupTree", fields: [parentId], references: [id], onDelete: SetNull)
+  children    Group[]      @relation("GroupTree")
   createdAt   DateTime     @default(now())
   collections Collection[]
 }

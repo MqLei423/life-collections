@@ -13,7 +13,7 @@ interface Props {
     entryCount: number;
     fieldCount: number;
   };
-  groupOptions: { id: string; name: string }[];
+  groupOptions: { id: string; name: string; depth: number }[];
 }
 
 export default function CollectionCard({ collection, groupOptions }: Props) {
