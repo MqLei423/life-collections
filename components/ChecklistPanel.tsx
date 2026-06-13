@@ -22,6 +22,7 @@ export default function ChecklistPanel({
   const [label, setLabel] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [actionsOpen, setActionsOpen] = useState(false);
 
   if (!matchFieldKey) {
     return (
@@ -42,6 +43,7 @@ export default function ChecklistPanel({
     setBusy(false);
     if (res.error) return setError(res.error);
     setLabel("");
+    setActionsOpen(false);
     router.refresh();
   }
 
@@ -49,6 +51,7 @@ export default function ChecklistPanel({
     setBusy(true);
     await seedChecklistFromEntries({ collectionId });
     setBusy(false);
+    setActionsOpen(false);
     router.refresh();
   }
 
@@ -84,38 +87,54 @@ export default function ChecklistPanel({
         />
       </div>
 
-      <div className="flex gap-2 mb-2">
-        <input
-          className="rounded px-2 py-1.5 text-sm flex-1 min-w-0"
-          style={{ border: "1px solid var(--border)" }}
-          placeholder="Add a target…"
-          value={label}
-          onChange={(e) => setLabel(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && handleAdd()}
-        />
+      <div className="relative flex justify-end mb-4">
         <button
-          onClick={handleAdd}
-          disabled={busy}
-          className="text-white rounded px-3 py-1.5 text-sm shrink-0 cursor-pointer disabled:opacity-50"
-          style={{ background: "var(--accent)" }}
+          onClick={() => setActionsOpen((open) => !open)}
+          className="w-8 h-8 rounded-md cursor-pointer hover:bg-black/5 transition-colors flex items-center justify-center text-lg leading-none shrink-0"
+          style={{ color: "var(--muted)" }}
+          aria-label="Show checklist actions"
+          title="Checklist actions"
         >
-          Add
+          ...
         </button>
+        {actionsOpen && (
+          <div
+            className="absolute right-0 top-10 z-10 flex w-64 flex-col items-stretch gap-2 rounded-lg bg-white p-3 shadow-lg"
+            style={{ border: "1px solid var(--border)" }}
+          >
+            <input
+              autoFocus
+              className="rounded px-2 py-1.5 text-sm"
+              style={{ border: "1px solid var(--border)" }}
+              placeholder="Add a target..."
+              value={label}
+              onChange={(e) => setLabel(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && handleAdd()}
+            />
+            <button
+              onClick={handleAdd}
+              disabled={busy || !label.trim()}
+              className="text-left text-xs rounded px-2 py-1.5 cursor-pointer disabled:opacity-50 hover:bg-black/5"
+              style={{ color: "var(--accent)" }}
+            >
+              Add target
+            </button>
+            <button
+              onClick={handleSeed}
+              disabled={busy}
+              className="text-left text-xs rounded px-2 py-1.5 cursor-pointer disabled:opacity-50 hover:bg-black/5"
+              style={{ color: "var(--accent)" }}
+            >
+              Seed from entries
+            </button>
+          </div>
+        )}
       </div>
       {error && <p className="text-xs mb-2" style={{ color: "#dc2626" }}>{error}</p>}
 
-      <button
-        onClick={handleSeed}
-        disabled={busy}
-        className="text-xs cursor-pointer mb-4 disabled:opacity-50 hover:underline"
-        style={{ color: "var(--accent)" }}
-      >
-        + Add values from my entries
-      </button>
-
       {items.length === 0 ? (
         <p className="text-sm" style={{ color: "var(--muted)" }}>
-          No targets yet. Add some above, or seed from your entries.
+          No targets yet. Click on the three dots above to add some, or seed from your entries.
         </p>
       ) : (
         <ul className="space-y-1">

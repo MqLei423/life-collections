@@ -33,7 +33,7 @@ export default function NewCollectionPage() {
         <span className="text-sm font-medium" style={{ color: "var(--foreground)" }}>Name</span>
         <input
           className="mt-1 px-3 py-2 w-full"
-          placeholder="e.g. Conrad Hotels"
+          placeholder="Name of your collection"
           value={name}
           onChange={(e) => setName(e.target.value)}
         />
