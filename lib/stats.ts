@@ -45,7 +45,7 @@ export function computeStats(
         cards.push({
           label: field.label,
           value: `${counts.size} distinct`,
-          hint: `most: ${topVal} (${topCount})`,
+          hint: `Most: ${topVal} (${topCount})`,
         });
         break;
       }
@@ -58,7 +58,7 @@ export function computeStats(
         cards.push({
           label: field.label,
           value: sum.toLocaleString(),
-          hint: `avg ${avg.toLocaleString(undefined, {
+          hint: `Average: ${avg.toLocaleString(undefined, {
             maximumFractionDigits: 1,
           })}`,
         });
