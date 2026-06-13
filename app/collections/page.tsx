@@ -62,9 +62,9 @@ export default async function CollectionsPage() {
           My Collections
         </h1>
         <div className="flex items-center gap-3">
-          <GroupManager groups={moveOptions} />
+          <GroupManager />
           <Link href="/collections/new" className="btn-primary">
-            + New
+            +New Collection
           </Link>
         </div>
       </div>

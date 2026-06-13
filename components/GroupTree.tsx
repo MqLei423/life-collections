@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import CollectionCard from "@/components/CollectionCard";
-import { createGroup, moveGroup } from "@/app/actions/groups";
+import { createGroup, deleteGroup, moveGroup } from "@/app/actions/groups";
 import { MAX_DEPTH } from "@/lib/groupTree";
 
 interface CardData {
@@ -39,9 +39,7 @@ export default function GroupTree({
 }) {
   const router = useRouter();
   // Default: every group expanded
-  const [expanded, setExpanded] = useState<Set<string>>(
-    () => new Set(moveOptions.map((o) => o.id))
-  );
+  const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
   const [actionsFor, setActionsFor] = useState<string | null>(null);
   const [addingTo, setAddingTo] = useState<string | null>(null);
   const [newName, setNewName] = useState("");
@@ -70,6 +68,15 @@ export default function GroupTree({
   async function handleMove(groupId: string, parentId: string | null) {
     const res = await moveGroup({ groupId, parentId });
     if (res?.error) alert(res.error);
+    setActionsFor(null);
+    router.refresh();
+  }
+
+  async function handleDelete(groupId: string, groupName: string) {
+    if (!confirm(`Delete "${groupName}"? Collections inside will become ungrouped.`)) {
+      return;
+    }
+    await deleteGroup({ groupId });
     setActionsFor(null);
     router.refresh();
   }
@@ -158,6 +165,13 @@ export default function GroupTree({
                       </option>
                     ))}
                 </select>
+                <button
+                  onClick={() => handleDelete(node.id, node.name)}
+                  className="text-left text-xs cursor-pointer hover:bg-black/5 rounded px-2 py-1.5"
+                  style={{ color: "#dc2626" }}
+                >
+                  Delete
+                </button>
               </div>
             )}
           </div>
