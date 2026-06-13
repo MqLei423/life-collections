@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { gradientFor } from "@/lib/gradient";
@@ -18,6 +19,7 @@ interface Props {
 
 export default function CollectionCard({ collection, groupOptions }: Props) {
   const router = useRouter();
+  const [actionsOpen, setActionsOpen] = useState(false);
 
   async function handleMove(e: React.ChangeEvent<HTMLSelectElement>) {
     const value = e.target.value;
@@ -29,6 +31,7 @@ export default function CollectionCard({ collection, groupOptions }: Props) {
       alert(res.error);
       return;
     }
+    setActionsOpen(false);
     router.refresh();
   }
 
@@ -58,25 +61,43 @@ export default function CollectionCard({ collection, groupOptions }: Props) {
         </p>
       </Link>
 
-      {/* Move-to dropdown — stays inside the card, separate from the Link */}
-      <select
-        value={collection.groupId ?? ""}
-        onChange={handleMove}
-        className="mt-4 w-full text-xs rounded-lg px-2 py-1.5"
-        style={{
-          border: "1px solid var(--border)",
-          color: "var(--muted)",
-          background: "var(--background)",
-        }}
-      >
-        <option value="">Ungrouped</option>
-        {groupOptions.map((g) => (
-          <option key={g.id} value={g.id}>
-            {"\u00A0\u00A0".repeat(Math.max(0, g.depth - 1))}
-            {g.name}
-          </option>
-        ))}
-      </select>
+      <div className="relative mt-4 flex justify-end">
+        <button
+          onClick={() => setActionsOpen((open) => !open)}
+          className="w-8 h-8 rounded-md cursor-pointer hover:bg-black/5 transition-colors flex items-center justify-center text-lg leading-none"
+          style={{ color: "var(--muted)" }}
+          aria-label={`Show actions for ${collection.name}`}
+          title="Move collection"
+        >
+          ...
+        </button>
+
+        {actionsOpen && (
+          <div
+            className="absolute right-0 top-9 z-10 w-52 rounded-lg bg-white p-3 shadow-lg"
+            style={{ border: "1px solid var(--border)" }}
+          >
+            <select
+              value={collection.groupId ?? ""}
+              onChange={handleMove}
+              className="w-full text-xs rounded px-2 py-1.5"
+              style={{
+                border: "1px solid var(--border)",
+                color: "var(--muted)",
+                background: "var(--background)",
+              }}
+            >
+              <option value="">Ungrouped</option>
+              {groupOptions.map((g) => (
+                <option key={g.id} value={g.id}>
+                  {"\u00A0\u00A0".repeat(Math.max(0, g.depth - 1))}
+                  {g.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
