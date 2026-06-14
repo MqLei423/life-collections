@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { gradientFor } from "@/lib/gradient";
@@ -20,6 +20,17 @@ interface Props {
 export default function CollectionCard({ collection, groupOptions }: Props) {
   const router = useRouter();
   const [actionsOpen, setActionsOpen] = useState(false);
+  const actionsRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    function handleClickOutside(e: MouseEvent) {
+      if (actionsRef.current && !actionsRef.current.contains(e.target as Node)) {
+        setActionsOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   async function handleMove(e: React.ChangeEvent<HTMLSelectElement>) {
     const value = e.target.value;
@@ -61,7 +72,7 @@ export default function CollectionCard({ collection, groupOptions }: Props) {
         </p>
       </Link>
 
-      <div className="relative mt-4 flex justify-end">
+      <div className="relative mt-4 flex justify-end" ref={actionsRef}>
         <button
           onClick={() => setActionsOpen((open) => !open)}
           className="w-8 h-8 rounded-md cursor-pointer hover:bg-black/5 transition-colors flex items-center justify-center text-lg leading-none"

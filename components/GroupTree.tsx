@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import CollectionCard from "@/components/CollectionCard";
 import { createGroup, deleteGroup, moveGroup } from "@/app/actions/groups";
@@ -41,6 +41,16 @@ export default function GroupTree({
   // Default: every group expanded
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
   const [actionsFor, setActionsFor] = useState<string | null>(null);
+
+  useEffect(() => {
+    function handleClickOutside(e: MouseEvent) {
+      if (!(e.target as Element).closest("[data-group-actions]")) {
+        setActionsFor(null);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
   const [addingTo, setAddingTo] = useState<string | null>(null);
   const [newName, setNewName] = useState("");
 
@@ -107,7 +117,7 @@ export default function GroupTree({
             </span>
           </span>
 
-          <div className="relative ml-2">
+          <div className="relative ml-2" data-group-actions>
             <button
               onClick={() => {
                 setActionsFor(actionsFor === node.id ? null : node.id);
