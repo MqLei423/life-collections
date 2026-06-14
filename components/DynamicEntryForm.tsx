@@ -36,7 +36,7 @@ export default function DynamicEntryForm({ collectionId, fields }: Props) {
 
   return (
     <div className="bg-white rounded-2xl p-5 space-y-4" style={{ border: "1px solid var(--border)" }}>
-      <h2 className="font-medium" style={{ color: "var(--foreground)" }}>Add Entry</h2>
+      <h2 className="font-display text-lg font-semibold" style={{ color: "var(--foreground)" }}>Add Entry</h2>
 
       {fields.map((f) => (
         <FieldInput

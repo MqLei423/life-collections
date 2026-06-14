@@ -32,8 +32,7 @@ export default function GroupManager() {
     <div className="relative" ref={ref}>
       <button
         onClick={() => setOpen((o) => !o)}
-        className="text-sm rounded-lg px-4 py-2 transition-colors cursor-pointer hover:bg-black/5"
-        style={{ border: "1px solid var(--border)" }}
+        className="btn-ghost cursor-pointer"
       >
         +New Group
       </button>

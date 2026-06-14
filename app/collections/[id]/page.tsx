@@ -61,7 +61,7 @@ export default async function CollectionDetailPage({
       <div className="mb-6 flex items-start justify-between">
         <div>
           <h1
-            className="text-2xl font-semibold"
+            className="font-display text-3xl font-semibold"
             style={{ color: "var(--foreground)" }}
           >
             {collection.name}

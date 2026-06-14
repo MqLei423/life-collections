@@ -27,7 +27,7 @@ export default function NewCollectionPage() {
 
   return (
     <div className="max-w-2xl mx-auto p-8">
-      <h1 className="text-2xl font-semibold mb-6" style={{ color: "var(--foreground)" }}>New Collection</h1>
+      <h1 className="font-display text-3xl font-semibold mb-6" style={{ color: "var(--foreground)" }}>New Collection</h1>
 
       <label className="block mb-6">
         <span className="text-sm font-medium" style={{ color: "var(--foreground)" }}>Name</span>

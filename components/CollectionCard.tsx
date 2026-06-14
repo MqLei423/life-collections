@@ -48,7 +48,7 @@ export default function CollectionCard({ collection, groupOptions }: Props) {
 
   return (
     <div
-      className="group bg-white rounded-2xl p-5 hover:shadow-md hover:-translate-y-0.5 transition-all"
+      className="collection-card group bg-white rounded-2xl p-5 hover:shadow-md hover:-translate-y-0.5 transition-all"
       style={{ border: "1px solid var(--border)" }}
     >
       <Link href={`/collections/${collection.id}`} className="block">
@@ -62,7 +62,7 @@ export default function CollectionCard({ collection, groupOptions }: Props) {
           </span>
         </div>
         <h2
-          className="font-medium transition-colors"
+          className="collection-name font-medium"
           style={{ color: "var(--foreground)" }}
         >
           {collection.name}

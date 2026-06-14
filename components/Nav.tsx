@@ -12,7 +12,7 @@ export default async function Nav() {
       style={{ borderBottom: "1px solid var(--border)" }}
     >
       <div className="max-w-5xl mx-auto px-6 h-14 flex items-center justify-between">
-        <Link href="/collections" className="font-bold tracking-tight">
+        <Link href="/collections" className="font-display text-lg font-semibold" style={{ color: "var(--foreground)" }}>
           <span style={{ color: "var(--accent)" }}>●</span> Life Collections
         </Link>
 
@@ -20,7 +20,7 @@ export default async function Nav() {
           <div className="flex items-center gap-4 text-sm">
             <Link
               href="/collections"
-              className="transition-colors"
+              className="nav-link"
               style={{ color: "var(--muted)" }}
             >
               Collections
@@ -34,12 +34,12 @@ export default async function Nav() {
                   className="w-7 h-7 rounded-full"
                 />
               )}
-              <span style={{ color: "var(--foreground)" }}>{user.name}</span>
+              <span className="text-sm" style={{ color: "var(--foreground)" }}>{user.name}</span>
             </div>
             <form action={logout}>
               <button
                 type="submit"
-                className="cursor-pointer transition-colors hover:text-black"
+                className="nav-link cursor-pointer text-sm"
                 style={{ color: "var(--muted)" }}
               >
                 Sign out

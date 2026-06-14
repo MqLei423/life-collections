@@ -8,7 +8,7 @@ export default function StatCards({ stats }: { stats: StatCard[] }) {
           <div className="text-xs uppercase tracking-wider" style={{ color: "var(--muted)" }}>
             {s.label}
           </div>
-          <div className="text-2xl font-semibold mt-1" style={{ color: "var(--foreground)" }}>{s.value}</div>
+          <div className="font-display text-3xl font-semibold mt-1" style={{ color: "var(--foreground)" }}>{s.value}</div>
           {s.hint && (
             <div className="text-xs mt-1 truncate" style={{ color: "var(--muted)" }}>{s.hint}</div>
           )}
