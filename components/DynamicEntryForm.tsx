@@ -4,6 +4,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createEntry } from "@/app/actions/entries";
 import type { FieldDef } from "@/types/collection";
+import LocationInput from "@/components/LocationInput";
+import type { LocationValue } from "@/types/collection";
 
 interface Props {
   collectionId: string;
@@ -112,6 +114,17 @@ function FieldInput({
             onChange={(e) => onChange(e.target.value)}
           />
         </label>
+      );
+    
+    case "location":
+      return (
+        <div>
+          <span className="text-sm font-medium">{field.label}</span>
+          <LocationInput
+            value={value as LocationValue | undefined}
+            onChange={(v) => onChange(v)}
+          />
+        </div>
       );
 
     case "select":
