@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import type { LocationValue } from "@/types/collection";
+import { searchPlaces } from "@/app/actions/places";
 
 interface Suggestion {
   label: string;
@@ -23,8 +24,6 @@ export default function LocationInput({
   const [loading, setLoading] = useState(false);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const token = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
-
   useEffect(() => {
     setQuery(value?.label ?? "");
   }, [value?.label]);
@@ -42,33 +41,15 @@ export default function LocationInput({
   }
 
   async function search(text: string) {
-    if (!token) return;
     setLoading(true);
     try {
-      const url =
-        `https://api.mapbox.com/search/searchbox/v1/forward` +
-        `?q=${encodeURIComponent(text)}&limit=5&access_token=${token}`;
-      const res = await fetch(url);
-      const data = await res.json();
-      // --- Parse Search Box forward response (GeoJSON features) ---
-      const features = (data.features ?? []) as any[];
-      const mapped: Suggestion[] = features
-        .filter((f) => f.geometry?.coordinates)
-        .map((f) => ({
-          label: f.properties?.name ?? text,
-          context:
-            f.properties?.place_formatted ??
-            f.properties?.full_address ??
-            "",
-          lng: f.geometry.coordinates[0],
-          lat: f.geometry.coordinates[1],
-        }));
-      setResults(mapped);
-      setOpen(true);
+        const mapped = await searchPlaces(text);
+        setResults(mapped);
+        setOpen(true);
     } catch {
-      setResults([]);
+        setResults([]);
     } finally {
-      setLoading(false);
+        setLoading(false);
     }
   }
 
@@ -92,7 +73,7 @@ export default function LocationInput({
 
       {value && (
         <div className="text-xs mt-1" style={{ color: "var(--muted)" }}>
-          📍 {value.lat.toFixed(4)}, {value.lng.toFixed(4)}
+          {value.lat.toFixed(4)}, {value.lng.toFixed(4)}
         </div>
       )}
 
