@@ -63,8 +63,11 @@ export default function MapClient({
   }, [groups]);
 
   const [shown, setShown] = useState<Set<string>>(() => new Set<string>());
-  const [panelOpen, setPanelOpen] = useState(true);
-  const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(new Set());
+  const [panelOpen, setPanelOpen] = useState(false);
+  const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(() => {
+    const parentIds = new Set(groups.filter((g) => g.parentId).map((g) => g.parentId!));
+    return new Set(groups.filter((g) => parentIds.has(g.id)).map((g) => g.id));
+  });
 
   function toggleGroup(id: string) {
     setShown((prev) => {

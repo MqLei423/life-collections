@@ -29,7 +29,7 @@ export default function MapView({ points }: { points: MapPoint[] }) {
   return (
     <MapContainer
       center={[20, 0]}
-      zoom={2}
+      zoom={3}
       minZoom={2}
       maxBounds={WORLD_BOUNDS}
       maxBoundsViscosity={1.0}
