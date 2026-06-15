@@ -64,7 +64,7 @@ export default function DynamicEntryForm({ collectionId, fields }: Props) {
 
 // Renders the right input control for a given field type.
 // This switch is the heart of the dynamic form.
-function FieldInput({
+export function FieldInput({
   field,
   value,
   onChange,

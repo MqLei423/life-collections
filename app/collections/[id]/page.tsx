@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import DynamicEntryForm from "@/components/DynamicEntryForm";
-import DeleteEntryButton from "@/components/DeleteEntryButton";
+import EntryTableRow from "@/components/EntryTableRow";
 import type { FieldDef } from "@/types/collection";
 import DeleteCollectionButton from "@/components/DeleteCollectionButton";
 import { computeStats } from "@/lib/stats";
@@ -117,32 +117,21 @@ export default async function CollectionDetailPage({
                     {f.label}
                   </th>
                 ))}
-                <th className="px-4 py-3.5 w-16"></th>
+                <th className="px-4 py-3.5 w-32"></th>
               </tr>
             </thead>
             <tbody>
-              {collection.entries.map((entry) => {
-                const data = entry.data as Record<string, unknown>;
-                return (
-                  <tr
-                    key={entry.id}
-                    className="entry-row transition-colors"
-                    style={{ borderTop: "1px solid var(--border)" }}
-                  >
-                    {fields.map((f) => (
-                      <td key={f.key} className="px-4 py-3">
-                        {renderCell(data[f.key], f)}
-                      </td>
-                    ))}
-                    <td className="px-4 py-3">
-                      <DeleteEntryButton
-                        entryId={entry.id}
-                        collectionId={collection.id}
-                      />
-                    </td>
-                  </tr>
-                );
-              })}
+              {collection.entries.map((entry) => (
+                <EntryTableRow
+                  key={entry.id}
+                  collectionId={collection.id}
+                  fields={fields}
+                  entry={{
+                    id: entry.id,
+                    data: entry.data as Record<string, unknown>,
+                  }}
+                />
+              ))}
               {collection.entries.length === 0 && (
                 <tr>
                   <td
@@ -165,14 +154,4 @@ export default async function CollectionDetailPage({
       </div>
     </div>
   );
-}
-
-function renderCell(value: unknown, field: FieldDef): string {
-  if (value === undefined || value === null) return "—";
-  if (field.type === "rating") return "★".repeat(value as number);
-  if (field.type === "location") {
-    const v = value as { label?: string };
-    return v.label ?? "—";
-  }
-  return String(value);
 }
