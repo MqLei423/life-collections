@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import DynamicEntryForm from "@/components/DynamicEntryForm";
-import EntryTableRow from "@/components/EntryTableRow";
+import EntryTable from "@/components/EntryTable";
 import type { FieldDef } from "@/types/collection";
 import DeleteCollectionButton from "@/components/DeleteCollectionButton";
 import { computeStats } from "@/lib/stats";
@@ -106,45 +106,14 @@ export default async function CollectionDetailPage({
           className="overflow-x-auto bg-white rounded-2xl"
           style={{ border: "1px solid var(--border)" }}
         >
-          <table className="w-full text-sm">
-            <thead
-              className="text-xs uppercase tracking-wider"
-              style={{ background: "var(--surface)", color: "var(--muted)" }}
-            >
-              <tr>
-                {fields.map((f) => (
-                  <th key={f.key} className="text-left font-medium px-4 py-3.5">
-                    {f.label}
-                  </th>
-                ))}
-                <th className="px-4 py-3.5 w-32"></th>
-              </tr>
-            </thead>
-            <tbody>
-              {collection.entries.map((entry) => (
-                <EntryTableRow
-                  key={entry.id}
-                  collectionId={collection.id}
-                  fields={fields}
-                  entry={{
-                    id: entry.id,
-                    data: entry.data as Record<string, unknown>,
-                  }}
-                />
-              ))}
-              {collection.entries.length === 0 && (
-                <tr>
-                  <td
-                    colSpan={fields.length + 1}
-                    className="px-4 py-10 text-center"
-                    style={{ color: "var(--muted)" }}
-                  >
-                    No entries yet. Add your first one on the right.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
+          <EntryTable
+            collectionId={collection.id}
+            fields={fields}
+            entries={collection.entries.map((e) => ({
+              id: e.id,
+              data: e.data as Record<string, unknown>,
+            }))}
+          />
         </div>
 
         {/* Right: sticky entry form */}
