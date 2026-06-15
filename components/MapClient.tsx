@@ -62,9 +62,7 @@ export default function MapClient({
     return m;
   }, [groups]);
 
-  const [shown, setShown] = useState<Set<string>>(
-    () => new Set<string>([...groups.map((g) => g.id), UNGROUPED])
-  );
+  const [shown, setShown] = useState<Set<string>>(() => new Set<string>());
   const [panelOpen, setPanelOpen] = useState(true);
   const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(new Set());
 
