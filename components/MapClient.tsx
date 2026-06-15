@@ -19,7 +19,6 @@ const MapView = dynamic(() => import("@/components/MapView"), {
   ),
 });
 
-// All descendant group ids (so toggling a parent cascades to its subtree)
 function descendantsOf(
   id: string,
   childrenByParent: Map<string, string[]>
@@ -32,6 +31,14 @@ function descendantsOf(
     for (const c of childrenByParent.get(x) ?? []) stack.push(c);
   }
   return out;
+}
+
+function ChevronDown({ size = 12, style }: { size?: number; style?: React.CSSProperties }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 12 12" fill="none" style={style}>
+      <path d="M2 4L6 8L10 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
 }
 
 const UNGROUPED = "__ungrouped";
@@ -55,11 +62,9 @@ export default function MapClient({
     return m;
   }, [groups]);
 
-  // Everything shown by default
   const [shown, setShown] = useState<Set<string>>(
     () => new Set<string>([...groups.map((g) => g.id), UNGROUPED])
   );
-
   const [panelOpen, setPanelOpen] = useState(true);
   const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(new Set());
 
@@ -115,25 +120,32 @@ export default function MapClient({
     return (
       <div key={g.id}>
         <div
-          className="flex items-center gap-1 py-1"
-          style={{ paddingLeft: depth * 14 }}
+          className="flex items-center gap-1 py-0.5"
+          style={{ paddingLeft: depth * 12 }}
         >
           {hasChildren ? (
             <button
               onClick={() => toggleCollapsed(g.id)}
-              className="flex items-center justify-center w-4 h-4 text-xs flex-shrink-0 leading-none"
+              className="flex items-center justify-center w-4 h-5 flex-shrink-0"
               style={{ color: "var(--muted)" }}
             >
-              {isCollapsed ? "▶" : "▼"}
+              <ChevronDown
+                size={10}
+                style={{
+                  transition: "transform 0.18s ease",
+                  transform: isCollapsed ? "rotate(-90deg)" : "rotate(0deg)",
+                }}
+              />
             </button>
           ) : (
             <span className="w-4 flex-shrink-0" />
           )}
-          <label className="flex items-center gap-2 text-sm cursor-pointer flex-1">
+          <label className="flex items-center gap-2 py-1 text-sm cursor-pointer flex-1 leading-snug">
             <input
               type="checkbox"
               checked={shown.has(g.id)}
               onChange={() => toggleGroup(g.id)}
+              style={{ accentColor: "var(--accent)", flexShrink: 0 }}
             />
             <span style={{ color: "var(--foreground)" }}>{g.name}</span>
           </label>
@@ -151,63 +163,74 @@ export default function MapClient({
     <div className="relative h-full">
       {groups.length > 0 && (
         <div
-          className="absolute top-3 right-3 bg-white rounded-xl shadow-lg"
+          className="absolute top-3 right-3 bg-white rounded-xl shadow-md"
           style={{
             border: "1px solid var(--border)",
-            minWidth: 180,
+            minWidth: 190,
             zIndex: 1000,
           }}
         >
-          {/* Panel header — always visible, click to collapse */}
+          {/* Header — click to collapse */}
           <div
-            className="flex items-center justify-between px-3 py-2 cursor-pointer select-none"
+            className="flex items-center justify-between px-3 py-2.5 cursor-pointer select-none"
+            style={{
+              borderBottom: panelOpen ? "1px solid var(--border)" : undefined,
+            }}
             onClick={() => setPanelOpen((o) => !o)}
           >
             <span
-              className="text-xs font-semibold uppercase tracking-wide"
-              style={{ color: "var(--muted)" }}
+              className="font-display text-sm font-semibold"
+              style={{ color: "var(--foreground)" }}
             >
               Filter
             </span>
-            <span className="text-xs leading-none" style={{ color: "var(--muted)" }}>
-              {panelOpen ? "▲" : "▼"}
-            </span>
+            <ChevronDown
+              size={13}
+              style={{
+                color: "var(--muted)",
+                transition: "transform 0.2s ease",
+                transform: panelOpen ? "rotate(0deg)" : "rotate(-90deg)",
+              }}
+            />
           </div>
 
-          {/* Collapsible body */}
+          {/* Body */}
           {panelOpen && (
-            <div
-              className="px-3 pb-3 max-h-[60vh] overflow-auto"
-              style={{ borderTop: "1px solid var(--border)" }}
-            >
-              <div className="flex justify-end pt-2 mb-1">
+            <div className="px-3 pb-3 max-h-[60vh] overflow-auto">
+              <div className="flex justify-end pt-2 mb-0.5">
                 <button
                   onClick={(e) => {
                     e.stopPropagation();
                     showAll();
                   }}
-                  className="text-xs cursor-pointer hover:underline"
+                  className="nav-link text-xs"
                   style={{ color: "var(--accent)" }}
                 >
-                  Show all
+                  Select all
                 </button>
               </div>
 
               {roots.map((g) => renderRow(g, 0))}
 
-              {/* Ungrouped */}
-              <label className="flex items-center gap-2 py-1 text-sm cursor-pointer mt-1">
+              <label
+                className="flex items-center gap-2 py-1 text-sm cursor-pointer mt-0.5"
+              >
                 <input
                   type="checkbox"
                   checked={shown.has(UNGROUPED)}
                   onChange={() => toggleKey(UNGROUPED)}
+                  style={{ accentColor: "var(--accent)", flexShrink: 0 }}
                 />
                 <span style={{ color: "var(--muted)" }}>Ungrouped</span>
               </label>
 
               <div
                 className="text-xs mt-2 pt-2"
-                style={{ color: "var(--muted)", borderTop: "1px solid var(--border)" }}
+                style={{
+                  color: "var(--muted)",
+                  borderTop: "1px solid var(--border)",
+                  letterSpacing: "0.01em",
+                }}
               >
                 {visiblePoints.length} shown
               </div>
