@@ -15,6 +15,12 @@ export default async function MapPage() {
     include: { entries: true },
   });
 
+  const groups = await prisma.group.findMany({
+    where: { userId },
+    orderBy: { createdAt: "asc" },
+    select: { id: true, name: true, parentId: true },
+  });
+
   // Walk every collection's schema for location fields, then pull coords
   const points: MapPoint[] = [];
   for (const col of collections) {
@@ -45,16 +51,7 @@ export default async function MapPage() {
 
   return (
     <div className="h-[calc(100vh-3.5rem)] relative">
-      {points.length === 0 ? (
-        <div className="flex items-center justify-center h-full px-8 text-center">
-          <p style={{ color: "var(--muted)" }}>
-            No mapped places yet. Add a Location field to a collection and
-            record some entries with a place.
-          </p>
-        </div>
-      ) : (
-        <MapClient points={points} />
-      )}
+        <MapClient points={points} groups={groups} />
     </div>
   );
 }
