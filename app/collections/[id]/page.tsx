@@ -170,5 +170,9 @@ export default async function CollectionDetailPage({
 function renderCell(value: unknown, field: FieldDef): string {
   if (value === undefined || value === null) return "—";
   if (field.type === "rating") return "★".repeat(value as number);
+  if (field.type === "location") {
+    const v = value as { label?: string };
+    return v.label ?? "—";
+  }
   return String(value);
 }

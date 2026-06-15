@@ -9,6 +9,7 @@ const FIELD_TYPES: { value: FieldType; label: string }[] = [
   { value: "date", label: "Date" },
   { value: "select", label: "Select" },
   { value: "rating", label: "Rating" },
+  { value: "location", label: "Location" },
 ];
 
 // Convert any label (incl. non-English) into a valid, unique key.
