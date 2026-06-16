@@ -89,10 +89,10 @@ export default function CoverUpload({
         className="hidden"
       />
 
-      {/* Preview — same h-24 + object-cover crop used on the collection card */}
+      {/* Preview */}
       {coverImageUrl ? (
         <div
-          className="w-full max-w-sm h-24 rounded-xl overflow-hidden"
+          className="w-full max-w-sm aspect-[2.4/1] rounded-xl overflow-hidden"
           style={{ border: "1px solid var(--border)" }}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -104,7 +104,7 @@ export default function CoverUpload({
         </div>
       ) : (
         <div
-          className={`w-full max-w-sm h-24 rounded-xl bg-gradient-to-br ${gradientFor(
+          className={`w-full max-w-sm aspect-[2.4/1] rounded-xl bg-gradient-to-br ${gradientFor(
             collectionName
           )} flex items-center justify-center`}
         >

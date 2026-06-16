@@ -54,7 +54,7 @@ export default function CollectionCard({ collection, groupOptions }: Props) {
     >
       <Link href={`/collections/${collection.id}`} className="block">
         {collection.coverImageUrl ? (
-          <div className="h-24 rounded-xl mb-4 overflow-hidden">
+          <div className="w-full aspect-[2.4/1] rounded-xl mb-4 overflow-hidden">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={collection.coverImageUrl}
@@ -64,7 +64,7 @@ export default function CollectionCard({ collection, groupOptions }: Props) {
           </div>
         ) : (
           <div
-            className={`h-24 rounded-xl bg-gradient-to-br ${gradientFor(
+            className={`w-full aspect-[2.4/1] rounded-xl bg-gradient-to-br ${gradientFor(
               collection.name
             )} flex items-center justify-center mb-4`}
           >
