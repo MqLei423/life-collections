@@ -12,6 +12,7 @@ interface CardData {
   groupId: string | null;
   entryCount: number;
   fieldCount: number;
+  coverImageUrl: string | null;
 }
 
 interface TreeNode {
@@ -61,6 +62,22 @@ export default function GroupTree({
       else next.add(id);
       return next;
     });
+  }
+
+  function expandAll() {
+    const ids = new Set<string>();
+    function collect(nodes: TreeNode[]) {
+      for (const n of nodes) {
+        ids.add(n.id);
+        collect(n.children);
+      }
+    }
+    collect(tree);
+    setExpanded(ids);
+  }
+
+  function collapseAll() {
+    setExpanded(new Set());
   }
 
   async function handleAddSub(parentId: string) {
@@ -232,6 +249,25 @@ export default function GroupTree({
 
   return (
     <div>
+      {tree.length > 0 && (
+        <div className="flex justify-end gap-4 mb-3">
+          <button
+            onClick={expandAll}
+            className="nav-link text-xs cursor-pointer"
+            style={{ color: "var(--accent)" }}
+          >
+            Expand all
+          </button>
+          <button
+            onClick={collapseAll}
+            className="nav-link text-xs cursor-pointer"
+            style={{ color: "var(--accent)" }}
+          >
+            Collapse all
+          </button>
+        </div>
+      )}
+
       {tree.map((root) => renderNode(root, 1))}
 
       {/* Ungrouped */}

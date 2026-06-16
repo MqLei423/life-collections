@@ -11,6 +11,7 @@ import ChecklistModeControl from "@/components/ChecklistModeControl";
 import ChecklistPanel from "@/components/ChecklistPanel";
 import { computeChecklistProgress } from "@/lib/checklist";
 import { auth } from "@/auth";
+import CoverUpload from "@/components/CoverUpload";
 
 export default async function CollectionDetailPage({
   params,
@@ -74,6 +75,14 @@ export default async function CollectionDetailPage({
           collectionId={collection.id}
           collectionName={collection.name}
           entryCount={collection.entries.length}
+        />
+      </div>
+
+      <div className="mb-6">
+        <CoverUpload
+          collectionId={collection.id}
+          collectionName={collection.name}
+          coverImageUrl={collection.coverImageUrl}
         />
       </div>
 
