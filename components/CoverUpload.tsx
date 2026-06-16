@@ -7,12 +7,15 @@ import {
   setCoverImage,
   removeCoverImage,
 } from "@/app/actions/upload";
+import { gradientFor } from "@/lib/gradient";
 
 export default function CoverUpload({
   collectionId,
+  collectionName,
   coverImageUrl,
 }: {
   collectionId: string;
+  collectionName: string;
   coverImageUrl: string | null;
 }) {
   const router = useRouter();
@@ -77,7 +80,7 @@ export default function CoverUpload({
   }
 
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex items-center gap-4">
       <input
         ref={inputRef}
         type="file"
@@ -85,27 +88,54 @@ export default function CoverUpload({
         onChange={handleFile}
         className="hidden"
       />
-      <button
-        onClick={() => inputRef.current?.click()}
-        disabled={busy}
-        className="text-sm rounded-lg px-4 py-2 cursor-pointer disabled:opacity-50 transition-colors"
-        style={{ border: "1px solid var(--border)" }}
-      >
-        {busy ? "Uploading…" : coverImageUrl ? "Change cover" : "Upload cover"}
-      </button>
-      {coverImageUrl && !busy && (
-        <button
-          onClick={handleRemove}
-          className="text-sm cursor-pointer text-gray-400 hover:text-red-600 transition-colors"
+
+      {/* Preview — mirrors how the cover renders on the collections page */}
+      {coverImageUrl ? (
+        <div
+          className="w-16 h-16 rounded-xl overflow-hidden shrink-0"
+          style={{ border: "1px solid var(--border)" }}
         >
-          Remove
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={coverImageUrl}
+            alt={collectionName}
+            className="w-full h-full object-cover"
+          />
+        </div>
+      ) : (
+        <div
+          className={`w-16 h-16 rounded-xl bg-gradient-to-br ${gradientFor(
+            collectionName
+          )} flex items-center justify-center shrink-0`}
+        >
+          <span className="text-xl text-white font-bold drop-shadow">
+            {collectionName.charAt(0).toUpperCase()}
+          </span>
+        </div>
+      )}
+
+      <div className="flex items-center gap-3">
+        <button
+          onClick={() => inputRef.current?.click()}
+          disabled={busy}
+          className="btn-ghost disabled:opacity-50"
+        >
+          {busy ? "Uploading…" : coverImageUrl ? "Change cover" : "Upload cover"}
         </button>
-      )}
-      {error && (
-        <span className="text-xs" style={{ color: "#dc2626" }}>
-          {error}
-        </span>
-      )}
+        {coverImageUrl && !busy && (
+          <button
+            onClick={handleRemove}
+            className="text-sm cursor-pointer text-red-500 hover:text-red-700 transition-colors"
+          >
+            Remove
+          </button>
+        )}
+        {error && (
+          <span className="text-xs" style={{ color: "#dc2626" }}>
+            {error}
+          </span>
+        )}
+      </div>
     </div>
   );
 }

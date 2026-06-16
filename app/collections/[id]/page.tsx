@@ -81,6 +81,7 @@ export default async function CollectionDetailPage({
       <div className="mb-6">
         <CoverUpload
           collectionId={collection.id}
+          collectionName={collection.name}
           coverImageUrl={collection.coverImageUrl}
         />
       </div>
