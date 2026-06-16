@@ -12,6 +12,7 @@ interface CardData {
   groupId: string | null;
   entryCount: number;
   fieldCount: number;
+  coverImageUrl: string | null;
 }
 
 interface TreeNode {

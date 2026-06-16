@@ -13,6 +13,7 @@ interface Props {
     groupId: string | null;
     entryCount: number;
     fieldCount: number;
+    coverImageUrl: string | null;
   };
   groupOptions: { id: string; name: string; depth: number }[];
 }
@@ -52,15 +53,26 @@ export default function CollectionCard({ collection, groupOptions }: Props) {
       style={{ border: "1px solid var(--border)" }}
     >
       <Link href={`/collections/${collection.id}`} className="block">
-        <div
-          className={`h-24 rounded-xl bg-gradient-to-br ${gradientFor(
-            collection.name
-          )} flex items-center justify-center mb-4`}
-        >
-          <span className="text-4xl text-white font-bold drop-shadow">
-            {collection.name.charAt(0).toUpperCase()}
-          </span>
-        </div>
+        {collection.coverImageUrl ? (
+          <div className="h-24 rounded-xl mb-4 overflow-hidden">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={collection.coverImageUrl}
+              alt={collection.name}
+              className="w-full h-full object-cover"
+            />
+          </div>
+        ) : (
+          <div
+            className={`h-24 rounded-xl bg-gradient-to-br ${gradientFor(
+              collection.name
+            )} flex items-center justify-center mb-4`}
+          >
+            <span className="text-4xl text-white font-bold drop-shadow">
+              {collection.name.charAt(0).toUpperCase()}
+            </span>
+          </div>
+        )}
         <h2
           className="collection-name font-medium"
           style={{ color: "var(--foreground)" }}
