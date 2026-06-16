@@ -80,7 +80,7 @@ export default function CoverUpload({
   }
 
   return (
-    <div className="flex items-center gap-4">
+    <div className="flex flex-col gap-3">
       <input
         ref={inputRef}
         type="file"
@@ -89,10 +89,10 @@ export default function CoverUpload({
         className="hidden"
       />
 
-      {/* Preview — mirrors how the cover renders on the collections page */}
+      {/* Preview — same h-24 + object-cover crop used on the collection card */}
       {coverImageUrl ? (
         <div
-          className="w-16 h-16 rounded-xl overflow-hidden shrink-0"
+          className="w-full max-w-sm h-24 rounded-xl overflow-hidden"
           style={{ border: "1px solid var(--border)" }}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -104,11 +104,11 @@ export default function CoverUpload({
         </div>
       ) : (
         <div
-          className={`w-16 h-16 rounded-xl bg-gradient-to-br ${gradientFor(
+          className={`w-full max-w-sm h-24 rounded-xl bg-gradient-to-br ${gradientFor(
             collectionName
-          )} flex items-center justify-center shrink-0`}
+          )} flex items-center justify-center`}
         >
-          <span className="text-xl text-white font-bold drop-shadow">
+          <span className="text-4xl text-white font-bold drop-shadow">
             {collectionName.charAt(0).toUpperCase()}
           </span>
         </div>
