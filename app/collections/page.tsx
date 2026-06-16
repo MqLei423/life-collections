@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import type { FieldDef } from "@/types/collection";
 import GroupManager from "@/components/GroupManager";
 import GroupTree from "@/components/GroupTree";
+import ScrollToTopButton from "@/components/ScrollToTopButton";
 import { auth } from "@/auth";
 import { buildGroupTree, type GroupTreeNode } from "@/lib/groupTree";
 import { Url } from "url";
@@ -79,6 +80,8 @@ export default async function CollectionsPage() {
           No collections yet. Create your first one.
         </p>
       )}
+
+      <ScrollToTopButton />
     </div>
   );
 }

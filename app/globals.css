@@ -106,6 +106,36 @@ input:focus, select:focus, textarea:focus {
   transition-duration: 0.06s;
 }
 
+/* ── Floating action button ──────────────────── */
+
+.btn-fab {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  width: 2.75rem;
+  height: 2.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.18s ease, box-shadow 0.22s ease;
+  will-change: transform;
+}
+
+.btn-fab:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+.btn-fab:active {
+  transform: translateY(0);
+  transition-duration: 0.08s;
+}
+
 /* ── Nav link underline animation ────────────── */
 
 .nav-link {
