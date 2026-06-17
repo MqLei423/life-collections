@@ -27,18 +27,23 @@ export async function getCoverUploadUrl(input: {
     return { error: "Only JPG, PNG, WebP or GIF images are allowed" };
   }
 
-  const key = `covers/${input.collectionId}/${randomUUID()}.${EXT[input.contentType]}`;
+  // const key = `covers/${input.collectionId}/${randomUUID()}.${EXT[input.contentType]}`;
+  const id = randomUUID();
+  const ext = EXT[input.contentType];
+  const uploadKey = `uploads/${input.collectionId}/${id}.${ext}`;
+  const optimizedKey = `optimized/${input.collectionId}/${id}.webp`;
 
   const command = new PutObjectCommand({
     Bucket: S3_BUCKET,
-    Key: key,
+    Key: uploadKey,
     ContentType: input.contentType,
   });
 
   // Valid for 60s — just long enough to start the upload
   const uploadUrl = await getSignedUrl(s3, command, { expiresIn: 60 });
 
-  const publicUrl = `https://${S3_BUCKET}.s3.${process.env.S3_REGION}.amazonaws.com/${key}`;
+  // Point the collection at the optimized version Lambda will produce
+  const publicUrl = `https://${S3_BUCKET}.s3.${process.env.S3_REGION}.amazonaws.com/${optimizedKey}`;
 
   return { uploadUrl, publicUrl };
 }
