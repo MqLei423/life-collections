@@ -9,6 +9,8 @@ import {
 } from "@/app/actions/upload";
 import { gradientFor } from "@/lib/gradient";
 
+const OPTIMIZATION_WAIT_MS = 3000;
+
 export default function CoverUpload({
   collectionId,
   collectionName,
@@ -36,7 +38,7 @@ export default function CoverUpload({
     setError("");
     setBusy(true);
     try {
-      // 1) Ask our server for a presigned URL
+      // Ask server for a presigned URL
       const res = await getCoverUploadUrl({
         collectionId,
         contentType: file.type,
@@ -50,7 +52,7 @@ export default function CoverUpload({
         publicUrl: string;
       };
 
-      // 2) Upload the file straight to S3 (not through our server)
+      // Upload the file straight to S3 (not through server)
       const put = await fetch(uploadUrl, {
         method: "PUT",
         body: file,
@@ -61,7 +63,10 @@ export default function CoverUpload({
         return;
       }
 
-      // 3) Save the public URL on the collection
+      // wait for lambda to generate optimized image, if not broken image icon will be displayed
+      await new Promise((resolve) => setTimeout(resolve, OPTIMIZATION_WAIT_MS));
+
+      // Save the public URL on the collection
       await setCoverImage({ collectionId, url: publicUrl });
       router.refresh();
     } catch {
