@@ -43,7 +43,7 @@ export default async function LoginPage() {
           <form action={loginWithGoogle}>
             <button
               type="submit"
-              className="w-full flex items-center justify-center gap-3 rounded-lg px-4 py-3 font-medium cursor-pointer transition-colors bg-white hover:bg-gray-50"
+              className="w-full flex items-center justify-center gap-3 rounded-lg px-4 py-3 font-medium cursor-pointer transition-colors bg-[var(--card)] hover:bg-[var(--surface)]"
               style={{ border: "1px solid var(--border)" }}
             >
               <GoogleIcon />
@@ -53,7 +53,7 @@ export default async function LoginPage() {
           <form action={loginWithGitHub} className="mt-3">
             <button
               type="submit"
-              className="w-full flex items-center justify-center gap-3 rounded-lg px-4 py-3 font-medium cursor-pointer transition-colors bg-white hover:bg-gray-50"
+              className="w-full flex items-center justify-center gap-3 rounded-lg px-4 py-3 font-medium cursor-pointer transition-colors bg-[var(--card)] hover:bg-[var(--surface)]"
               style={{ border: "1px solid var(--border)" }}
             >
               <GitHubIcon />

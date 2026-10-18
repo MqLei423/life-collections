@@ -72,7 +72,7 @@ export default function EntryTableRow({ collectionId, entry, fields }: Props) {
             <button
               type="button"
               onClick={() => setEditing((value) => !value)}
-              className="text-xs text-gray-500 hover:text-black cursor-pointer"
+              className="text-xs text-[var(--muted)] hover:text-[var(--foreground)] cursor-pointer"
             >
               {editing ? "Close" : "Edit"}
             </button>
@@ -123,7 +123,7 @@ export default function EntryTableRow({ collectionId, entry, fields }: Props) {
                   type="button"
                   onClick={cancelEdit}
                   disabled={saving}
-                  className="text-sm text-gray-500 hover:text-black cursor-pointer disabled:opacity-50"
+                  className="text-sm text-[var(--muted)] hover:text-[var(--foreground)] cursor-pointer disabled:opacity-50"
                 >
                   Cancel
                 </button>

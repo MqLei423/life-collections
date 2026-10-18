@@ -118,7 +118,7 @@ export default function GroupTree({
         <div className="flex items-center gap-2 py-1.5">
           <button
             onClick={() => toggle(node.id)}
-            className="cursor-pointer text-lg leading-none w-8 h-8 shrink-0 rounded-md hover:bg-black/5 transition-colors flex items-center justify-center"
+            className="cursor-pointer text-lg leading-none w-8 h-8 shrink-0 rounded-md hover:bg-[var(--hover-overlay)] transition-colors flex items-center justify-center"
             style={{ color: "var(--muted)" }}
             aria-label={isOpen ? "Collapse" : "Expand"}
           >
@@ -140,7 +140,7 @@ export default function GroupTree({
                 setActionsFor(actionsFor === node.id ? null : node.id);
                 setAddingTo(null);
               }}
-              className="w-8 h-8 rounded-md cursor-pointer hover:bg-black/5 transition-colors flex items-center justify-center text-lg leading-none"
+              className="w-8 h-8 rounded-md cursor-pointer hover:bg-[var(--hover-overlay)] transition-colors flex items-center justify-center text-lg leading-none"
               style={{ color: "var(--muted)" }}
               aria-label={`Show actions for ${node.name}`}
               title="Move group"
@@ -149,7 +149,7 @@ export default function GroupTree({
             </button>
             {actionsFor === node.id && (
               <div
-                className="absolute left-0 top-9 z-10 flex w-52 flex-col items-stretch gap-2 rounded-lg bg-white p-3 shadow-lg"
+                className="absolute left-0 top-9 z-10 flex w-52 flex-col items-stretch gap-2 rounded-lg bg-[var(--card)] p-3 shadow-lg"
                 style={{
                   border: "1px solid var(--border)",
                 }}
@@ -161,7 +161,7 @@ export default function GroupTree({
                       setActionsFor(null);
                       setNewName("");
                     }}
-                    className="text-left text-xs cursor-pointer hover:bg-black/5 rounded px-2 py-1.5"
+                    className="text-left text-xs cursor-pointer hover:bg-[var(--hover-overlay)] rounded px-2 py-1.5"
                     style={{ color: "var(--accent)" }}
                   >
                     + Sub
@@ -194,7 +194,7 @@ export default function GroupTree({
                 </select>
                 <button
                   onClick={() => handleDelete(node.id, node.name)}
-                  className="text-left text-xs cursor-pointer hover:bg-black/5 rounded px-2 py-1.5"
+                  className="text-left text-xs cursor-pointer hover:bg-[var(--hover-overlay)] rounded px-2 py-1.5"
                   style={{ color: "#dc2626" }}
                 >
                   Delete

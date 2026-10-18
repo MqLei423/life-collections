@@ -39,7 +39,7 @@ export default function GroupManager() {
 
       {open && (
         <div
-          className="absolute right-0 mt-2 w-64 bg-white rounded-xl shadow-lg p-4 z-20"
+          className="absolute right-0 mt-2 w-64 bg-[var(--card)] rounded-xl shadow-lg p-4 z-20"
           style={{ border: "1px solid var(--border)" }}
         >
           <div className="flex gap-2 mb-3">

@@ -28,7 +28,7 @@ export default async function TestPage() {
   return (
     <div className="p-8">
       <h1 className="text-2xl font-bold">数据库连通性测试</h1>
-      <pre className="mt-4 bg-gray-100 p-4 rounded text-sm">
+      <pre className="mt-4 bg-[var(--surface)] p-4 rounded text-sm">
         {JSON.stringify(collection, null, 2)}
       </pre>
     </div>

@@ -49,7 +49,7 @@ export default function CollectionCard({ collection, groupOptions }: Props) {
 
   return (
     <div
-      className="collection-card group bg-white rounded-2xl p-5 hover:shadow-md hover:-translate-y-0.5 transition-all"
+      className="collection-card group bg-[var(--card)] rounded-2xl p-5 hover:shadow-md hover:-translate-y-0.5 transition-all"
       style={{ border: "1px solid var(--border)" }}
     >
       <Link href={`/collections/${collection.id}`} className="block">
@@ -87,7 +87,7 @@ export default function CollectionCard({ collection, groupOptions }: Props) {
       <div className="relative mt-4 flex justify-end" ref={actionsRef}>
         <button
           onClick={() => setActionsOpen((open) => !open)}
-          className="w-8 h-8 rounded-md cursor-pointer hover:bg-black/5 transition-colors flex items-center justify-center text-lg leading-none"
+          className="w-8 h-8 rounded-md cursor-pointer hover:bg-[var(--hover-overlay)] transition-colors flex items-center justify-center text-lg leading-none"
           style={{ color: "var(--muted)" }}
           aria-label={`Show actions for ${collection.name}`}
           title="Move collection"
@@ -97,7 +97,7 @@ export default function CollectionCard({ collection, groupOptions }: Props) {
 
         {actionsOpen && (
           <div
-            className="absolute right-0 top-9 z-10 w-52 rounded-lg bg-white p-3 shadow-lg"
+            className="absolute right-0 top-9 z-10 w-52 rounded-lg bg-[var(--card)] p-3 shadow-lg"
             style={{ border: "1px solid var(--border)" }}
           >
             <select

@@ -37,7 +37,7 @@ export default function DynamicEntryForm({ collectionId, fields }: Props) {
   }
 
   return (
-    <div className="bg-white rounded-2xl p-5 space-y-4" style={{ border: "1px solid var(--border)" }}>
+    <div className="bg-[var(--card)] rounded-2xl p-5 space-y-4" style={{ border: "1px solid var(--border)" }}>
       <h2 className="font-display text-lg font-semibold" style={{ color: "var(--foreground)" }}>Add Entry</h2>
 
       {fields.map((f) => (
@@ -73,7 +73,7 @@ export function FieldInput({
   value: unknown;
   onChange: (v: unknown) => void;
 }) {
-  const base = "mt-1 rounded-lg px-3 py-2 w-full bg-white transition-colors";
+  const base = "mt-1 rounded-lg px-3 py-2 w-full bg-[var(--card)] transition-colors";
 
   switch (field.type) {
     case "text":
@@ -157,7 +157,7 @@ export function FieldInput({
                 type="button"
                 onClick={() => onChange(n === value ? null : n)}
                 className={`text-2xl ${
-                  (value as number) >= n ? "text-yellow-400" : "text-gray-300"
+                  (value as number) >= n ? "text-yellow-400" : "text-[var(--border)]"
                 }`}
               >
                 ★

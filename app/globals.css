@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Tailwind `dark:` variant follows the .dark class on <html>, not the OS setting */
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
   --background: #faf8f5;        /* warm cream */
   --foreground: #2c2825;        /* warm near-black */
@@ -10,6 +13,22 @@
   --accent: #7c9e8d;            /* sage green — calm, earthy */
   --accent-hover: #6a8a7a;
   --accent-soft: #e8f1ed;
+  --hover-overlay: rgba(0, 0, 0, 0.05);
+  color-scheme: light;
+}
+
+.dark {
+  --background: #1c1a18;        /* warm charcoal */
+  --foreground: #ece6df;        /* warm off-white */
+  --muted: #9a9087;             /* warm gray */
+  --border: #3a3531;            /* dark taupe */
+  --card: #262320;
+  --surface: #2f2b28;
+  --accent: #8fb3a1;            /* sage, lifted for contrast */
+  --accent-hover: #a3c4b4;
+  --accent-soft: #2c3a33;
+  --hover-overlay: rgba(255, 255, 255, 0.06);
+  color-scheme: dark;
 }
 
 @theme inline {
@@ -33,7 +52,7 @@ input, select, textarea {
   color: var(--foreground);
   border: 1px solid var(--border);
   border-radius: 0.5rem;
-  background: #fff;
+  background: var(--card);
   transition: border-color 0.15s, box-shadow 0.15s;
 }
 
@@ -109,7 +128,7 @@ input:focus, select:focus, textarea:focus {
 /* ── Floating action button ──────────────────── */
 
 .btn-fab {
-  background: #fff;
+  background: var(--card);
   border: 1px solid var(--border);
   border-radius: 999px;
   width: 2.75rem;
@@ -178,4 +197,55 @@ input:focus, select:focus, textarea:focus {
 
 .entry-row:hover {
   background: var(--surface);
+}
+
+/* ── Nav dropdown menu item ──────────────────── */
+
+.nav-menu-item {
+  color: var(--foreground);
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.nav-menu-item:hover,
+.nav-menu-item:focus-visible {
+  background: var(--accent-soft);
+  color: var(--accent-hover);
+  outline: none;
+}
+
+/* ── Theme toggle switch ─────────────────────── */
+
+.theme-toggle {
+  position: relative;
+  flex-shrink: 0;
+  width: 2.75rem;
+  height: 1.5rem;
+  border-radius: 999px;
+  background: var(--border);
+  transition: background 0.2s ease;
+}
+
+.theme-toggle[data-on="true"] {
+  background: var(--accent);
+}
+
+.theme-toggle:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+.theme-toggle-thumb {
+  position: absolute;
+  top: 0.1875rem;
+  left: 0.1875rem;
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  transition: transform 0.2s ease;
+}
+
+.theme-toggle[data-on="true"] .theme-toggle-thumb {
+  transform: translateX(1.25rem);
 }

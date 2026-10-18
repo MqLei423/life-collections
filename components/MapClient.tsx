@@ -164,7 +164,7 @@ export default function MapClient({
     <div className="relative h-full">
       {groups.length > 0 && (
         <div
-          className="absolute top-3 right-3 bg-white rounded-xl shadow-md"
+          className="absolute top-3 right-3 bg-[var(--card)] rounded-xl shadow-md"
           style={{
             border: "1px solid var(--border)",
             minWidth: 190,

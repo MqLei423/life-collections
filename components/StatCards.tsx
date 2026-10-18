@@ -4,7 +4,7 @@ export default function StatCards({ stats }: { stats: StatCard[] }) {
   return (
     <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
       {stats.map((s, i) => (
-        <div key={i} className="bg-white rounded-xl p-4" style={{ border: "1px solid var(--border)" }}>
+        <div key={i} className="bg-[var(--card)] rounded-xl p-4" style={{ border: "1px solid var(--border)" }}>
           <div className="text-xs uppercase tracking-wider" style={{ color: "var(--muted)" }}>
             {s.label}
           </div>

@@ -79,7 +79,7 @@ export default function LocationInput({
 
       {open && results.length > 0 && (
         <ul
-          className="absolute z-20 mt-1 w-full bg-white rounded-lg shadow-lg overflow-hidden"
+          className="absolute z-20 mt-1 w-full bg-[var(--card)] rounded-lg shadow-lg overflow-hidden"
           style={{ border: "1px solid var(--border)" }}
         >
           {results.map((s, i) => (
@@ -87,7 +87,7 @@ export default function LocationInput({
               <button
                 type="button"
                 onClick={() => pick(s)}
-                className="w-full text-left px-3 py-2 cursor-pointer hover:bg-gray-50"
+                className="w-full text-left px-3 py-2 cursor-pointer hover:bg-[var(--surface)]"
               >
                 <div className="text-sm" style={{ color: "var(--foreground)" }}>
                   {s.label}

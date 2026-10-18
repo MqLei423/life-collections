@@ -78,7 +78,7 @@ export default function FieldSchemaBuilder({ fields, onChange }: Props) {
     <div className="space-y-3">
       {/* Existing fields */}
       {fields.map((f) => (
-        <div key={f.key} className="bg-white rounded-xl p-3 flex flex-col gap-2" style={{ border: "1px solid var(--border)" }}>
+        <div key={f.key} className="bg-[var(--card)] rounded-xl p-3 flex flex-col gap-2" style={{ border: "1px solid var(--border)" }}>
           <div className="flex items-center justify-between">
             <div>
               <span className="font-medium text-sm" style={{ color: "var(--foreground)" }}>{f.label}</span>

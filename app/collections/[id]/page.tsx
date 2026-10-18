@@ -54,7 +54,7 @@ export default async function CollectionDetailPage({
     <div className="max-w-6xl mx-auto p-8">
       <Link
         href="/collections"
-        className="text-sm text-gray-500 hover:text-black transition-colors inline-block mb-4"
+        className="text-sm text-[var(--muted)] hover:text-[var(--foreground)] transition-colors inline-block mb-4"
       >
         ← All collections
       </Link>
@@ -112,7 +112,7 @@ export default async function CollectionDetailPage({
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-6 items-start">
         {/* Left: entries table */}
         <div
-          className="overflow-x-auto bg-white rounded-2xl"
+          className="overflow-x-auto bg-[var(--card)] rounded-2xl"
           style={{ border: "1px solid var(--border)" }}
         >
           <EntryTable

@@ -27,7 +27,7 @@ export default function ChecklistPanel({
   if (!matchFieldKey) {
     return (
       <div
-        className="rounded-2xl p-5 text-sm bg-white"
+        className="rounded-2xl p-5 text-sm bg-[var(--card)]"
         style={{ border: "1px solid var(--border)", color: "var(--muted)" }}
       >
         Pick a text or select field above to start collecting against a checklist.
@@ -67,7 +67,7 @@ export default function ChecklistPanel({
   });
 
   return (
-    <div className="rounded-2xl p-5 bg-white" style={{ border: "1px solid var(--border)" }}>
+    <div className="rounded-2xl p-5 bg-[var(--card)]" style={{ border: "1px solid var(--border)" }}>
       <div className="flex items-center justify-between mb-2">
         <div className="relative flex items-center gap-1">
           <h2 className="font-semibold" style={{ color: "var(--foreground)" }}>
@@ -75,7 +75,7 @@ export default function ChecklistPanel({
           </h2>
           <button
             onClick={() => setActionsOpen((open) => !open)}
-            className="w-8 h-8 rounded-md cursor-pointer hover:bg-black/5 transition-colors flex items-center justify-center text-lg leading-none shrink-0"
+            className="w-8 h-8 rounded-md cursor-pointer hover:bg-[var(--hover-overlay)] transition-colors flex items-center justify-center text-lg leading-none shrink-0"
             style={{ color: "var(--muted)" }}
             aria-label="Show checklist actions"
             title="Checklist actions"
@@ -84,7 +84,7 @@ export default function ChecklistPanel({
           </button>
           {actionsOpen && (
             <div
-              className="absolute left-0 top-9 z-10 flex w-64 flex-col items-stretch gap-2 rounded-lg bg-white p-3 shadow-lg"
+              className="absolute left-0 top-9 z-10 flex w-64 flex-col items-stretch gap-2 rounded-lg bg-[var(--card)] p-3 shadow-lg"
               style={{ border: "1px solid var(--border)" }}
             >
               <input
@@ -99,7 +99,7 @@ export default function ChecklistPanel({
               <button
                 onClick={handleAdd}
                 disabled={busy || !label.trim()}
-                className="text-left text-xs rounded px-2 py-1.5 cursor-pointer disabled:opacity-50 hover:bg-black/5"
+                className="text-left text-xs rounded px-2 py-1.5 cursor-pointer disabled:opacity-50 hover:bg-[var(--hover-overlay)]"
                 style={{ color: "var(--accent)" }}
               >
                 Add target
@@ -107,7 +107,7 @@ export default function ChecklistPanel({
               <button
                 onClick={handleSeed}
                 disabled={busy}
-                className="text-left text-xs rounded px-2 py-1.5 cursor-pointer disabled:opacity-50 hover:bg-black/5"
+                className="text-left text-xs rounded px-2 py-1.5 cursor-pointer disabled:opacity-50 hover:bg-[var(--hover-overlay)]"
                 style={{ color: "var(--accent)" }}
               >
                 Seed from entries
@@ -165,7 +165,7 @@ export default function ChecklistPanel({
               </span>
               <button
                 onClick={() => handleDelete(item.id)}
-                className="text-xs shrink-0 cursor-pointer text-gray-400 hover:text-red-600 transition-colors"
+                className="text-xs shrink-0 cursor-pointer text-[var(--muted)] hover:text-red-600 transition-colors"
               >
                 Remove
               </button>
