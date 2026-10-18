@@ -57,7 +57,7 @@ export default function MapView({ points }: { points: MapPoint[] }) {
           <Popup>
             <div style={{ minWidth: 120 }}>
               <div style={{ fontWeight: 600 }}>{p.label}</div>
-              <div style={{ fontSize: 12, color: "#78716c" }}>
+              <div style={{ fontSize: 12, color: "var(--muted)" }}>
                 {p.collectionName}
               </div>
             </div>

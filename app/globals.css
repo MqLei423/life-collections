@@ -251,3 +251,41 @@ input:focus, select:focus, textarea:focus {
 .theme-toggle[data-on="true"] .theme-toggle-thumb {
   transform: translateX(1.25rem);
 }
+
+/* ── Leaflet map: follow the app theme ───────── */
+
+/* :root bumps specificity past leaflet.css, which loads later */
+:root .leaflet-container {
+  background: var(--surface);
+  font-family: inherit;
+}
+
+/* Invert the light OSM tiles into a dark basemap; hue-rotate puts water back to blue */
+.dark .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9) saturate(0.6);
+}
+
+.dark .leaflet-bar a,
+.dark .leaflet-popup-content-wrapper,
+.dark .leaflet-popup-tip {
+  background: var(--card);
+  color: var(--foreground);
+}
+
+.dark .leaflet-bar,
+.dark .leaflet-bar a {
+  border-color: var(--border);
+}
+
+.dark .leaflet-bar a:hover {
+  background: var(--surface);
+}
+
+.dark .leaflet-control-attribution {
+  background: color-mix(in srgb, var(--card) 80%, transparent);
+  color: var(--muted);
+}
+
+.dark .leaflet-control-attribution a {
+  color: var(--accent);
+}

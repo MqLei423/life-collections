@@ -34,7 +34,7 @@ export default function GroupManager() {
         onClick={() => setOpen((o) => !o)}
         className="btn-ghost cursor-pointer"
       >
-        +New Group
+        New Group
       </button>
 
       {open && (
