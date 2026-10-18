@@ -62,7 +62,10 @@ export default function MapClient({
     return m;
   }, [groups]);
 
-  const [shown, setShown] = useState<Set<string>>(() => new Set<string>());
+  // Every group (and ungrouped) starts visible
+  const [shown, setShown] = useState<Set<string>>(
+    () => new Set<string>([...groups.map((g) => g.id), UNGROUPED])
+  );
   const [panelOpen, setPanelOpen] = useState(false);
   const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(() => {
     const parentIds = new Set(groups.filter((g) => g.parentId).map((g) => g.parentId!));
@@ -161,11 +164,13 @@ export default function MapClient({
   }
 
   return (
-    <div className="relative h-full">
+    // isolate keeps Leaflet's internal z-indexes (400+) from rising above the sticky nav
+    <div className="relative h-full isolate">
       {groups.length > 0 && (
         <div
-          className="absolute top-3 right-3 bg-[var(--card)] rounded-xl shadow-md"
+          className="absolute top-3 right-3 rounded-xl shadow-lg"
           style={{
+            background: "var(--card)",
             border: "1px solid var(--border)",
             minWidth: 190,
             zIndex: 1000,

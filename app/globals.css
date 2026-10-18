@@ -221,12 +221,14 @@ input:focus, select:focus, textarea:focus {
   width: 2.75rem;
   height: 1.5rem;
   border-radius: 999px;
-  background: var(--border);
+  background: color-mix(in srgb, var(--muted) 55%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--muted) 40%, transparent);
   transition: background 0.2s ease;
 }
 
 .theme-toggle[data-on="true"] {
   background: var(--accent);
+  box-shadow: none;
 }
 
 .theme-toggle:focus-visible {
