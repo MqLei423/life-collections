@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { normalizeMatch } from "@/lib/checklist";
 import { requireOwnedCollection } from "@/lib/owner";
+import { getT } from "@/lib/i18n/server";
 
 export async function setCollectionMode(input: {
   collectionId: string;
@@ -30,14 +31,15 @@ export async function addChecklistItem(input: {
 }) {
   await requireOwnedCollection(input.collectionId);
   const label = input.label.trim();
-  if (!label) return { error: "Label cannot be empty" };
+  const t = await getT();
+  if (!label) return { error: t("errors.labelEmpty") };
 
   const matchKey = normalizeMatch(label);
 
   const existing = await prisma.checklistItem.findFirst({
     where: { collectionId: input.collectionId, matchKey },
   });
-  if (existing) return { error: "That item is already on the list" };
+  if (existing) return { error: t("errors.itemExists") };
 
   await prisma.checklistItem.create({
     data: {
@@ -71,7 +73,7 @@ export async function seedChecklistFromEntries(input: {
     include: { entries: true, checklistItems: true },
   });
   if (!collection || !collection.matchFieldKey) {
-    return { error: "Pick a match field first" };
+    return { error: (await getT())("errors.pickMatchField") };
   }
 
   const matchFieldKey = collection.matchFieldKey;

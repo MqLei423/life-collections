@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect } from "react";
 import type { LocationValue } from "@/types/collection";
 import { searchPlaces } from "@/app/actions/places";
+import { useT } from "@/lib/i18n/client";
 
 interface Suggestion {
   label: string;
@@ -18,6 +19,7 @@ export default function LocationInput({
   value: LocationValue | undefined;
   onChange: (v: LocationValue | null) => void;
 }) {
+  const t = useT();
   const [query, setQuery] = useState(value?.label ?? "");
   const [results, setResults] = useState<Suggestion[]>([]);
   const [open, setOpen] = useState(false);
@@ -65,7 +67,7 @@ export default function LocationInput({
       <input
         className="mt-1 rounded px-3 py-2 w-full"
         style={{ border: "1px solid var(--border)" }}
-        placeholder="Search a place…"
+        placeholder={t("location.placeholder")}
         value={query}
         onChange={(e) => handleInput(e.target.value)}
         onFocus={() => results.length > 0 && setOpen(true)}
@@ -105,7 +107,7 @@ export default function LocationInput({
 
       {loading && (
         <div className="text-xs mt-1" style={{ color: "var(--muted)" }}>
-          Searching…
+          {t("location.searching")}
         </div>
       )}
     </div>

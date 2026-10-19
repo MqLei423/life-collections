@@ -8,6 +8,7 @@ import {
   removeCoverImage,
 } from "@/app/actions/upload";
 import { gradientFor } from "@/lib/gradient";
+import { useT } from "@/lib/i18n/client";
 
 const OPTIMIZATION_WAIT_MS = 3000;
 
@@ -21,6 +22,7 @@ export default function CoverUpload({
   coverImageUrl: string | null;
 }) {
   const router = useRouter();
+  const t = useT();
   const inputRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -30,7 +32,7 @@ export default function CoverUpload({
     if (!file) return;
 
     if (file.size > 5 * 1024 * 1024) {
-      setError("Image must be under 5MB");
+      setError(t("cover.tooLarge"));
       if (inputRef.current) inputRef.current.value = "";
       return;
     }
@@ -59,7 +61,7 @@ export default function CoverUpload({
         headers: { "Content-Type": file.type },
       });
       if (!put.ok) {
-        setError("Upload failed. Please try again.");
+        setError(t("cover.uploadFailed"));
         return;
       }
 
@@ -70,7 +72,7 @@ export default function CoverUpload({
       await setCoverImage({ collectionId, url: publicUrl });
       router.refresh();
     } catch {
-      setError("Something went wrong during upload.");
+      setError(t("cover.uploadError"));
     } finally {
       setBusy(false);
       if (inputRef.current) inputRef.current.value = "";
@@ -125,14 +127,14 @@ export default function CoverUpload({
           disabled={busy}
           className="btn-ghost disabled:opacity-50"
         >
-          {busy ? "Uploading…" : coverImageUrl ? "Change cover" : "Upload cover"}
+          {busy ? t("cover.uploading") : coverImageUrl ? t("cover.change") : t("cover.upload")}
         </button>
         {coverImageUrl && !busy && (
           <button
             onClick={handleRemove}
             className="text-sm cursor-pointer text-red-500 hover:text-red-700 transition-colors"
           >
-            Remove
+            {t("common.remove")}
           </button>
         )}
         {error && (

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { gradientFor } from "@/lib/gradient";
 import { moveCollection } from "@/app/actions/groups";
+import { useT } from "@/lib/i18n/client";
 
 interface Props {
   collection: {
@@ -20,6 +21,7 @@ interface Props {
 
 export default function CollectionCard({ collection, groupOptions }: Props) {
   const router = useRouter();
+  const t = useT();
   const [actionsOpen, setActionsOpen] = useState(false);
   const actionsRef = useRef<HTMLDivElement>(null);
 
@@ -80,7 +82,10 @@ export default function CollectionCard({ collection, groupOptions }: Props) {
           {collection.name}
         </h2>
         <p className="text-sm mt-1" style={{ color: "var(--muted)" }}>
-          {collection.entryCount} entries · {collection.fieldCount} fields
+          {t("collections.cardMeta", {
+            entries: collection.entryCount,
+            fields: collection.fieldCount,
+          })}
         </p>
       </Link>
 
@@ -89,8 +94,8 @@ export default function CollectionCard({ collection, groupOptions }: Props) {
           onClick={() => setActionsOpen((open) => !open)}
           className="w-8 h-8 rounded-md cursor-pointer hover:bg-[var(--hover-overlay)] transition-colors flex items-center justify-center text-lg leading-none"
           style={{ color: "var(--muted)" }}
-          aria-label={`Show actions for ${collection.name}`}
-          title="Move collection"
+          aria-label={t("common.showActionsFor", { name: collection.name })}
+          title={t("collections.moveCollection")}
         >
           ...
         </button>
@@ -110,7 +115,7 @@ export default function CollectionCard({ collection, groupOptions }: Props) {
                 background: "var(--background)",
               }}
             >
-              <option value="">Ungrouped</option>
+              <option value="">{t("common.ungrouped")}</option>
               {groupOptions.map((g) => (
                 <option key={g.id} value={g.id}>
                   {"\u00A0\u00A0".repeat(Math.max(0, g.depth - 1))}

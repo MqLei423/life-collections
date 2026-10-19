@@ -7,6 +7,7 @@ import { s3, S3_BUCKET } from "@/lib/s3";
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { requireOwnedCollection } from "@/lib/owner";
+import { getT } from "@/lib/i18n/server";
 
 const ALLOWED = ["image/jpeg", "image/png", "image/webp", "image/gif"];
 const EXT: Record<string, string> = {
@@ -24,7 +25,7 @@ export async function getCoverUploadUrl(input: {
   await requireOwnedCollection(input.collectionId);
 
   if (!ALLOWED.includes(input.contentType)) {
-    return { error: "Only JPG, PNG, WebP or GIF images are allowed" };
+    return { error: (await getT())("errors.imageType") };
   }
 
   // const key = `covers/${input.collectionId}/${randomUUID()}.${EXT[input.contentType]}`;

@@ -1,10 +1,13 @@
 import Link from "next/link";
 import { auth } from "@/auth";
 import { logout } from "@/app/actions/auth";
+import Avatar from "@/components/Avatar";
+import { getT } from "@/lib/i18n/server";
 
 export default async function Nav() {
   const session = await auth();
   const user = session?.user;
+  const t = await getT();
 
   return (
     <nav
@@ -26,14 +29,14 @@ export default async function Nav() {
               className="nav-link"
               style={{ color: "var(--muted)" }}
             >
-              Map
+              {t("nav.map")}
             </Link>
             <Link
               href="/collections"
               className="nav-link"
               style={{ color: "var(--muted)" }}
             >
-              Collections
+              {t("nav.collections")}
             </Link>
             <div className="relative group">
               <button
@@ -41,21 +44,7 @@ export default async function Nav() {
                 aria-haspopup="menu"
                 className="flex items-center gap-2 rounded-full"
               >
-                {user.image ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={user.image}
-                    alt=""
-                    className="w-7 h-7 rounded-full"
-                  />
-                ) : (
-                  <span
-                    className="w-7 h-7 rounded-full flex items-center justify-center text-xs font-medium"
-                    style={{ background: "var(--accent-soft)", color: "var(--accent-hover)" }}
-                  >
-                    {user.name?.[0]?.toUpperCase() ?? "?"}
-                  </span>
-                )}
+                <Avatar src={user.image} name={user.name} size={28} />
                 <span className="text-sm" style={{ color: "var(--foreground)" }}>{user.name}</span>
               </button>
 
@@ -73,7 +62,7 @@ export default async function Nav() {
                     role="menuitem"
                     className="nav-menu-item block w-full text-left px-3 py-2 text-sm"
                   >
-                    Settings
+                    {t("nav.settings")}
                   </Link>
                   <form action={logout}>
                     <button
@@ -81,7 +70,7 @@ export default async function Nav() {
                       role="menuitem"
                       className="nav-menu-item block w-full text-left px-3 py-2 text-sm"
                     >
-                      Sign out
+                      {t("nav.signOut")}
                     </button>
                   </form>
                 </div>

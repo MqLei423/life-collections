@@ -3,6 +3,8 @@ import { Geist, Geist_Mono, Lora } from "next/font/google";
 import "./globals.css";
 import Nav from "@/components/Nav";
 import ThemeScript from "@/components/ThemeScript";
+import { I18nProvider } from "@/lib/i18n/client";
+import { getLocale, getT } from "@/lib/i18n/server";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -20,29 +22,36 @@ const lora = Lora({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  title: "Life Collections",
-  description: "Track the things you collect through life.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return {
+    title: "Life Collections",
+    description: t("meta.description"),
+  };
+}
 
 export const dynamic = "force-dynamic";
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const locale = await getLocale();
+
   return (
     // ThemeScript adds .dark before hydration, so the class differs from the server render
-    <html lang="en" suppressHydrationWarning>
+    <html lang={locale} suppressHydrationWarning>
       <head>
         <ThemeScript />
       </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} ${lora.variable} antialiased min-h-screen`}
       >
-        <Nav />
-        <main>{children}</main>
+        <I18nProvider locale={locale}>
+          <Nav />
+          <main>{children}</main>
+        </I18nProvider>
       </body>
     </html>
   );

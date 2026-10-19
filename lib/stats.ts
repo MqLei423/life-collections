@@ -1,4 +1,5 @@
 import type { FieldDef } from "@/types/collection";
+import type { Translate } from "@/lib/i18n";
 
 export interface StatCard {
   label: string;
@@ -7,13 +8,14 @@ export interface StatCard {
 }
 
 export function computeStats(
+  t: Translate,
   fields: FieldDef[],
   entries: { data: Record<string, unknown> }[]
 ): StatCard[] {
   const cards: StatCard[] = [];
 
   // Always present
-  cards.push({ label: "Total entries", value: String(entries.length) });
+  cards.push({ label: t("stats.total"), value: String(entries.length) });
 
   if (entries.length === 0) return cards;
 
@@ -44,8 +46,8 @@ export function computeStats(
         }
         cards.push({
           label: field.label,
-          value: `${counts.size} distinct`,
-          hint: `Most: ${topVal} (${topCount})`,
+          value: t("stats.distinct", { count: counts.size }),
+          hint: t("stats.most", { value: topVal, count: topCount }),
         });
         break;
       }
@@ -58,9 +60,9 @@ export function computeStats(
         cards.push({
           label: field.label,
           value: sum.toLocaleString(),
-          hint: `Average: ${avg.toLocaleString(undefined, {
-            maximumFractionDigits: 1,
-          })}`,
+          hint: t("stats.average", {
+            value: avg.toLocaleString(undefined, { maximumFractionDigits: 1 }),
+          }),
         });
         break;
       }
@@ -72,7 +74,7 @@ export function computeStats(
         cards.push({
           label: field.label,
           value: `${avg.toFixed(1)} ★`,
-          hint: `${nums.length} rated`,
+          hint: t("stats.rated", { count: nums.length }),
         });
         break;
       }
@@ -88,7 +90,7 @@ export function computeStats(
         cards.push({
           label: field.label,
           value: first === last ? first : `${first} → ${last}`,
-          hint: `${dates.length} dated`,
+          hint: t("stats.dated", { count: dates.length }),
         });
         break;
       }

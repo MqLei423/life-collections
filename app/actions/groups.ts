@@ -4,13 +4,15 @@ import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { requireUserId, requireOwnedCollection } from "@/lib/owner";
 import { depthOf, heightOf, descendantIds, MAX_DEPTH } from "@/lib/groupTree";
+import { getT } from "@/lib/i18n/server";
 
 export async function createGroup(input: {
   name: string;
   parentId?: string | null;
 }) {
   const name = input.name.trim();
-  if (!name) return { error: "Name cannot be empty" };
+  const t = await getT();
+  if (!name) return { error: t("errors.nameEmpty") };
 
   const userId = await requireUserId();
 
@@ -21,11 +23,11 @@ export async function createGroup(input: {
       select: { id: true, parentId: true },
     });
     if (!groups.some((g) => g.id === input.parentId)) {
-      return { error: "Parent group not found" };
+      return { error: t("errors.parentNotFound") };
     }
     const parentById = new Map(groups.map((g) => [g.id, g.parentId]));
     if (depthOf(input.parentId, parentById) + 1 > MAX_DEPTH) {
-      return { error: `Groups can only nest ${MAX_DEPTH} levels deep` };
+      return { error: t("errors.maxDepth", { max: MAX_DEPTH }) };
     }
   }
 
@@ -65,7 +67,7 @@ export async function moveCollection(input: {
       where: { id: input.groupId, userId },
       select: { id: true },
     });
-    if (!ownedGroup) return { error: "Group not found" };
+    if (!ownedGroup) return { error: (await getT())("errors.groupNotFound") };
   }
 
   await prisma.collection.update({
@@ -119,12 +121,14 @@ export async function moveGroup(input: {
     }
   }
 
+  const t = await getT();
+
   // Cycle prevention
   if (input.parentId === input.groupId) {
-    return { error: "A group can't be its own parent" };
+    return { error: t("errors.ownParent") };
   }
   if (descendantIds(input.groupId, childrenByParent).has(input.parentId)) {
-    return { error: "Can't move a group into one of its own subgroups" };
+    return { error: t("errors.intoDescendant") };
   }
 
   // Depth: target's depth + moved subtree's height must fit
@@ -133,7 +137,7 @@ export async function moveGroup(input: {
       heightOf(input.groupId, childrenByParent) >
     MAX_DEPTH
   ) {
-    return { error: `That would exceed ${MAX_DEPTH} levels of nesting` };
+    return { error: t("errors.exceedDepth", { max: MAX_DEPTH }) };
   }
 
   await prisma.group.update({

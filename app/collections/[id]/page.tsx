@@ -12,6 +12,7 @@ import ChecklistPanel from "@/components/ChecklistPanel";
 import { computeChecklistProgress } from "@/lib/checklist";
 import { auth } from "@/auth";
 import CoverUpload from "@/components/CoverUpload";
+import { getT } from "@/lib/i18n/server";
 
 export default async function CollectionDetailPage({
   params,
@@ -20,7 +21,8 @@ export default async function CollectionDetailPage({
 }) {
   const { id } = await params;
   const session = await auth();
-  
+  const t = await getT();
+
   const collection = await prisma.collection.findUnique({
     where: { id, userId: session!.user.id },
     include: {
@@ -34,6 +36,7 @@ export default async function CollectionDetailPage({
   const fields = collection.fieldSchema as unknown as FieldDef[];
 
   const stats = computeStats(
+    t,
     fields,
     collection.entries.map((e) => ({
       data: e.data as Record<string, unknown>,
@@ -56,7 +59,7 @@ export default async function CollectionDetailPage({
         href="/collections"
         className="text-sm text-[var(--muted)] hover:text-[var(--foreground)] transition-colors inline-block mb-4"
       >
-        ← All collections
+        {t("collection.backToAll")}
       </Link>
 
       <div className="mb-6 flex items-start justify-between">
@@ -68,7 +71,7 @@ export default async function CollectionDetailPage({
             {collection.name}
           </h1>
           <p className="text-sm mt-1" style={{ color: "var(--muted)" }}>
-            {collection.entries.length} entries
+            {t("collection.entryCount", { count: collection.entries.length })}
           </p>
         </div>
         <DeleteCollectionButton

@@ -3,9 +3,11 @@
 import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { createGroup } from "@/app/actions/groups";
+import { useT } from "@/lib/i18n/client";
 
 export default function GroupManager() {
   const router = useRouter();
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const ref = useRef<HTMLDivElement>(null);
@@ -34,7 +36,7 @@ export default function GroupManager() {
         onClick={() => setOpen((o) => !o)}
         className="btn-ghost cursor-pointer"
       >
-        New Group
+        {t("collections.newGroup")}
       </button>
 
       {open && (
@@ -46,7 +48,7 @@ export default function GroupManager() {
             <input
               className="rounded px-2 py-1 text-sm flex-1 min-w-0"
               style={{ border: "1px solid var(--border)" }}
-              placeholder="New group name"
+              placeholder={t("collections.groupNamePlaceholder")}
               value={name}
               onChange={(e) => setName(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && handleCreate()}
@@ -56,7 +58,7 @@ export default function GroupManager() {
               className="text-white rounded px-3 py-1 text-sm shrink-0 cursor-pointer"
               style={{ background: "var(--accent)" }}
             >
-              Add
+              {t("common.add")}
             </button>
           </div>
         </div>

@@ -6,7 +6,7 @@ import GroupTree from "@/components/GroupTree";
 import ScrollToTopButton from "@/components/ScrollToTopButton";
 import { auth } from "@/auth";
 import { buildGroupTree, type GroupTreeNode } from "@/lib/groupTree";
-import { Url } from "url";
+import { getT } from "@/lib/i18n/server";
 
 interface CardData {
   id: string;
@@ -20,6 +20,7 @@ interface CardData {
 export default async function CollectionsPage() {
   const session = await auth();
   const userId = session!.user.id;
+  const t = await getT();
 
   const [groups, collections] = await Promise.all([
     prisma.group.findMany({
@@ -63,12 +64,12 @@ export default async function CollectionsPage() {
           className="font-display text-3xl font-semibold"
           style={{ color: "var(--foreground)" }}
         >
-          My Collections
+          {t("collections.title")}
         </h1>
         <div className="flex items-center gap-3">
           <GroupManager />
           <Link href="/collections/new" className="btn-primary">
-            New Collection
+            {t("collections.newCollection")}
           </Link>
         </div>
       </div>
@@ -77,7 +78,7 @@ export default async function CollectionsPage() {
 
       {collections.length === 0 && (
         <p className="text-center mt-16" style={{ color: "var(--muted)" }}>
-          No collections yet. Create your first one.
+          {t("collections.empty")}
         </p>
       )}
 

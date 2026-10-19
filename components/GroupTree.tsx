@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import CollectionCard from "@/components/CollectionCard";
 import { createGroup, deleteGroup, moveGroup } from "@/app/actions/groups";
 import { MAX_DEPTH } from "@/lib/groupTree";
+import { useT } from "@/lib/i18n/client";
 
 interface CardData {
   id: string;
@@ -39,6 +40,7 @@ export default function GroupTree({
   moveOptions: MoveOption[];
 }) {
   const router = useRouter();
+  const t = useT();
   // Default: every group expanded
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
   const [actionsFor, setActionsFor] = useState<string | null>(null);
@@ -100,7 +102,7 @@ export default function GroupTree({
   }
 
   async function handleDelete(groupId: string, groupName: string) {
-    if (!confirm(`Delete "${groupName}"? Collections inside will become ungrouped.`)) {
+    if (!confirm(t("collections.confirmDeleteGroup", { name: groupName }))) {
       return;
     }
     await deleteGroup({ groupId });
@@ -120,7 +122,7 @@ export default function GroupTree({
             onClick={() => toggle(node.id)}
             className="cursor-pointer text-lg leading-none w-8 h-8 shrink-0 rounded-md hover:bg-[var(--hover-overlay)] transition-colors flex items-center justify-center"
             style={{ color: "var(--muted)" }}
-            aria-label={isOpen ? "Collapse" : "Expand"}
+            aria-label={isOpen ? t("collections.collapse") : t("collections.expand")}
           >
             {isOpen ? "▾" : "▸"}
           </button>
@@ -142,8 +144,8 @@ export default function GroupTree({
               }}
               className="w-8 h-8 rounded-md cursor-pointer hover:bg-[var(--hover-overlay)] transition-colors flex items-center justify-center text-lg leading-none"
               style={{ color: "var(--muted)" }}
-              aria-label={`Show actions for ${node.name}`}
-              title="Move group"
+              aria-label={t("common.showActionsFor", { name: node.name })}
+              title={t("collections.moveGroup")}
             >
               ...
             </button>
@@ -164,7 +166,7 @@ export default function GroupTree({
                     className="text-left text-xs cursor-pointer hover:bg-[var(--hover-overlay)] rounded px-2 py-1.5"
                     style={{ color: "var(--accent)" }}
                   >
-                    + Sub
+                    {t("collections.addSubgroup")}
                   </button>
                 )}
                 <select
@@ -181,8 +183,8 @@ export default function GroupTree({
                     color: "var(--muted)",
                   }}
                 >
-                  <option value="">Move...</option>
-                  <option value="__top">Top level</option>
+                  <option value="">{t("collections.moveTo")}</option>
+                  <option value="__top">{t("collections.topLevel")}</option>
                   {moveOptions
                     .filter((o) => o.id !== node.id)
                     .map((o) => (
@@ -197,7 +199,7 @@ export default function GroupTree({
                   className="text-left text-xs cursor-pointer hover:bg-[var(--hover-overlay)] rounded px-2 py-1.5"
                   style={{ color: "#dc2626" }}
                 >
-                  Delete
+                  {t("common.delete")}
                 </button>
               </div>
             )}
@@ -211,7 +213,7 @@ export default function GroupTree({
               autoFocus
               className="rounded px-2 py-1 text-sm"
               style={{ border: "1px solid var(--border)" }}
-              placeholder="Subgroup name"
+              placeholder={t("collections.subgroupPlaceholder")}
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && handleAddSub(node.id)}
@@ -221,7 +223,7 @@ export default function GroupTree({
               className="text-white rounded px-3 py-1 text-sm cursor-pointer shrink-0"
               style={{ background: "var(--accent)" }}
             >
-              Add
+              {t("common.add")}
             </button>
           </div>
         )}
@@ -256,14 +258,14 @@ export default function GroupTree({
             className="nav-link text-xs cursor-pointer"
             style={{ color: "var(--accent)" }}
           >
-            Expand all
+            {t("collections.expandAll")}
           </button>
           <button
             onClick={collapseAll}
             className="nav-link text-xs cursor-pointer"
             style={{ color: "var(--accent)" }}
           >
-            Collapse all
+            {t("collections.collapseAll")}
           </button>
         </div>
       )}
@@ -278,7 +280,7 @@ export default function GroupTree({
             className="text-xs font-semibold uppercase tracking-wide"
             style={{ color: "var(--muted)" }}
           >
-            Ungrouped
+            {t("common.ungrouped")}
             <span className="ml-2 font-normal normal-case">
               {ungrouped.length}
             </span>

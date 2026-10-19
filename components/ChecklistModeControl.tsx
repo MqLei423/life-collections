@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { setCollectionMode } from "@/app/actions/checklist";
 import type { FieldDef } from "@/types/collection";
+import { useT } from "@/lib/i18n/client";
 
 export default function ChecklistModeControl({
   collectionId,
@@ -16,6 +17,7 @@ export default function ChecklistModeControl({
   fields: FieldDef[];
 }) {
   const router = useRouter();
+  const t = useT();
 
   // Only text/select fields make sense as an identity field
   const matchableFields = fields.filter(
@@ -46,14 +48,14 @@ export default function ChecklistModeControl({
           <button
             key={m}
             onClick={() => switchMode(m)}
-            className="px-3 py-1.5 cursor-pointer transition-colors capitalize"
+            className="px-3 py-1.5 cursor-pointer transition-colors"
             style={
               mode === m
                 ? { background: "var(--accent)", color: "#fff" }
                 : { color: "var(--muted)" }
             }
           >
-            {m}
+            {t(m === "log" ? "mode.log" : "mode.checklist")}
           </button>
         ))}
       </div>
@@ -63,7 +65,7 @@ export default function ChecklistModeControl({
           className="flex items-center gap-2 text-sm"
           style={{ color: "var(--muted)" }}
         >
-          Collecting by
+          {t("mode.collectingBy")}
           <select
             value={matchFieldKey ?? ""}
             onChange={(e) => changeMatchField(e.target.value)}
@@ -71,7 +73,7 @@ export default function ChecklistModeControl({
             style={{ border: "1px solid var(--border)", color: "var(--foreground)" }}
           >
             {matchableFields.length === 0 && (
-              <option value="">No text/select field</option>
+              <option value="">{t("mode.noMatchableField")}</option>
             )}
             {matchableFields.map((f) => (
               <option key={f.key} value={f.key}>

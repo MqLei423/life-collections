@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { deleteEntry } from "@/app/actions/entries";
+import { useT } from "@/lib/i18n/client";
 
 export default function DeleteEntryButton({
   entryId,
@@ -11,9 +12,10 @@ export default function DeleteEntryButton({
   collectionId: string;
 }) {
   const router = useRouter();
+  const t = useT();
 
   async function handleDelete() {
-    if (!confirm("Delete this entry?")) return;
+    if (!confirm(t("entries.confirmDelete"))) return;
     await deleteEntry({ entryId, collectionId });
     router.refresh();
   }
@@ -23,7 +25,7 @@ export default function DeleteEntryButton({
       onClick={handleDelete}
       className="text-xs text-orange-400 hover:text-red-700 cursor-pointer"
     >
-      Delete
+      {t("common.delete")}
     </button>
   );
 }

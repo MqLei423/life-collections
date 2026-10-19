@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import type { FieldDef } from "@/types/collection";
 import { requireUserId, requireOwnedCollection } from "@/lib/owner";
+import { getT } from "@/lib/i18n/server";
 
 export async function createCollection(input: {
   name: string;
@@ -11,15 +12,16 @@ export async function createCollection(input: {
   fields: FieldDef[];
 }) {
   // 服务端校验
+  const t = await getT();
   if (!input.name.trim()) {
-    return { error: "Name cannot be empty" };
+    return { error: t("errors.nameEmpty") };
   }
   if (input.fields.length === 0) {
-    return { error: "Length cannot be zero" };
+    return { error: t("errors.noFields") };
   }
   const keys = input.fields.map((f) => f.key);
   if (new Set(keys).size !== keys.length) {
-    return { error: "key cannot be duplicated" };
+    return { error: t("errors.duplicateKey") };
   }
 
   const userId = await requireUserId();

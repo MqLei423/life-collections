@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { deleteEntry, updateEntry } from "@/app/actions/entries";
 import { FieldInput } from "@/components/DynamicEntryForm";
 import type { FieldDef } from "@/types/collection";
+import { useT } from "@/lib/i18n/client";
 
 interface Props {
   collectionId: string;
@@ -17,6 +18,7 @@ interface Props {
 
 export default function EntryTableRow({ collectionId, entry, fields }: Props) {
   const router = useRouter();
+  const t = useT();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState<Record<string, unknown>>(entry.data);
   const [saving, setSaving] = useState(false);
@@ -51,7 +53,7 @@ export default function EntryTableRow({ collectionId, entry, fields }: Props) {
   }
 
   async function handleDelete() {
-    if (!confirm("Delete this entry?")) return;
+    if (!confirm(t("entries.confirmDelete"))) return;
     await deleteEntry({ entryId: entry.id, collectionId });
     router.refresh();
   }
@@ -74,14 +76,14 @@ export default function EntryTableRow({ collectionId, entry, fields }: Props) {
               onClick={() => setEditing((value) => !value)}
               className="text-xs text-[var(--muted)] hover:text-[var(--foreground)] cursor-pointer"
             >
-              {editing ? "Close" : "Edit"}
+              {editing ? t("entries.close") : t("entries.edit")}
             </button>
             <button
               type="button"
               onClick={handleDelete}
               className="text-xs text-orange-400 hover:text-red-700 cursor-pointer"
             >
-              Delete
+              {t("common.delete")}
             </button>
           </div>
         </td>
@@ -117,7 +119,7 @@ export default function EntryTableRow({ collectionId, entry, fields }: Props) {
                   disabled={saving}
                   className="btn-primary"
                 >
-                  {saving ? "Saving..." : "Save changes"}
+                  {saving ? t("common.saving") : t("entries.saveChanges")}
                 </button>
                 <button
                   type="button"
@@ -125,7 +127,7 @@ export default function EntryTableRow({ collectionId, entry, fields }: Props) {
                   disabled={saving}
                   className="text-sm text-[var(--muted)] hover:text-[var(--foreground)] cursor-pointer disabled:opacity-50"
                 >
-                  Cancel
+                  {t("common.cancel")}
                 </button>
               </div>
             </div>

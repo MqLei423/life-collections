@@ -3,6 +3,7 @@
 import { useState, useMemo } from "react";
 import EntryTableRow from "@/components/EntryTableRow";
 import type { FieldDef } from "@/types/collection";
+import { useT } from "@/lib/i18n/client";
 
 type SortDir = "asc" | "desc";
 
@@ -56,6 +57,7 @@ interface Props {
 
 export default function EntryTable({ collectionId, fields, entries }: Props) {
   const [sort, setSort] = useState<SortState | null>(null);
+  const t = useT();
 
   function handleSort(field: FieldDef) {
     setSort((prev) => {
@@ -124,7 +126,7 @@ export default function EntryTable({ collectionId, fields, entries }: Props) {
               className="px-4 py-10 text-center"
               style={{ color: "var(--muted)" }}
             >
-              No entries yet. Add your first one on the right.
+              {t("entries.empty")}
             </td>
           </tr>
         )}

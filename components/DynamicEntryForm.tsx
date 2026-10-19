@@ -6,6 +6,7 @@ import { createEntry } from "@/app/actions/entries";
 import type { FieldDef } from "@/types/collection";
 import LocationInput from "@/components/LocationInput";
 import type { LocationValue } from "@/types/collection";
+import { useT } from "@/lib/i18n/client";
 
 interface Props {
   collectionId: string;
@@ -14,6 +15,7 @@ interface Props {
 
 export default function DynamicEntryForm({ collectionId, fields }: Props) {
   const router = useRouter();
+  const t = useT();
   const [data, setData] = useState<Record<string, unknown>>({});
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -38,7 +40,7 @@ export default function DynamicEntryForm({ collectionId, fields }: Props) {
 
   return (
     <div className="bg-[var(--card)] rounded-2xl p-5 space-y-4" style={{ border: "1px solid var(--border)" }}>
-      <h2 className="font-display text-lg font-semibold" style={{ color: "var(--foreground)" }}>Add Entry</h2>
+      <h2 className="font-display text-lg font-semibold" style={{ color: "var(--foreground)" }}>{t("entries.addTitle")}</h2>
 
       {fields.map((f) => (
         <FieldInput
@@ -56,7 +58,7 @@ export default function DynamicEntryForm({ collectionId, fields }: Props) {
         disabled={saving}
         className="btn-primary"
       >
-        {saving ? "Saving..." : "Add"}
+        {saving ? t("common.saving") : t("common.add")}
       </button>
     </div>
   );
@@ -73,6 +75,7 @@ export function FieldInput({
   value: unknown;
   onChange: (v: unknown) => void;
 }) {
+  const t = useT();
   const base = "mt-1 rounded-lg px-3 py-2 w-full bg-[var(--card)] transition-colors";
 
   switch (field.type) {
@@ -136,7 +139,7 @@ export function FieldInput({
             value={(value as string) ?? ""}
             onChange={(e) => onChange(e.target.value)}
           >
-            <option value="">-- select --</option>
+            <option value="">{t("entries.selectPlaceholder")}</option>
             {field.options?.map((opt) => (
               <option key={opt} value={opt}>
                 {opt}

@@ -8,6 +8,7 @@ import {
   seedChecklistFromEntries,
 } from "@/app/actions/checklist";
 import type { ChecklistProgress } from "@/lib/checklist";
+import { useT } from "@/lib/i18n/client";
 
 export default function ChecklistPanel({
   collectionId,
@@ -19,6 +20,7 @@ export default function ChecklistPanel({
   progress: ChecklistProgress;
 }) {
   const router = useRouter();
+  const t = useT();
   const [label, setLabel] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -30,7 +32,7 @@ export default function ChecklistPanel({
         className="rounded-2xl p-5 text-sm bg-[var(--card)]"
         style={{ border: "1px solid var(--border)", color: "var(--muted)" }}
       >
-        Pick a text or select field above to start collecting against a checklist.
+        {t("checklist.pickField")}
       </div>
     );
   }
@@ -71,14 +73,14 @@ export default function ChecklistPanel({
       <div className="flex items-center justify-between mb-2">
         <div className="relative flex items-center gap-1">
           <h2 className="font-semibold" style={{ color: "var(--foreground)" }}>
-            Checklist
+            {t("checklist.title")}
           </h2>
           <button
             onClick={() => setActionsOpen((open) => !open)}
             className="w-8 h-8 rounded-md cursor-pointer hover:bg-[var(--hover-overlay)] transition-colors flex items-center justify-center text-lg leading-none shrink-0"
             style={{ color: "var(--muted)" }}
-            aria-label="Show checklist actions"
-            title="Checklist actions"
+            aria-label={t("checklist.showActions")}
+            title={t("checklist.actions")}
           >
             ...
           </button>
@@ -91,7 +93,7 @@ export default function ChecklistPanel({
                 autoFocus
                 className="rounded px-2 py-1.5 text-sm"
                 style={{ border: "1px solid var(--border)" }}
-                placeholder="Add a target..."
+                placeholder={t("checklist.addPlaceholder")}
                 value={label}
                 onChange={(e) => setLabel(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handleAdd()}
@@ -102,7 +104,7 @@ export default function ChecklistPanel({
                 className="text-left text-xs rounded px-2 py-1.5 cursor-pointer disabled:opacity-50 hover:bg-[var(--hover-overlay)]"
                 style={{ color: "var(--accent)" }}
               >
-                Add target
+                {t("checklist.addTarget")}
               </button>
               <button
                 onClick={handleSeed}
@@ -110,7 +112,7 @@ export default function ChecklistPanel({
                 className="text-left text-xs rounded px-2 py-1.5 cursor-pointer disabled:opacity-50 hover:bg-[var(--hover-overlay)]"
                 style={{ color: "var(--accent)" }}
               >
-                Seed from entries
+                {t("checklist.seed")}
               </button>
             </div>
           )}
@@ -134,7 +136,7 @@ export default function ChecklistPanel({
 
       {items.length === 0 ? (
         <p className="text-sm" style={{ color: "var(--muted)" }}>
-          No targets. Click on the three dots above to add some.
+          {t("checklist.empty")}
         </p>
       ) : (
         <ul className="space-y-1">
@@ -167,7 +169,7 @@ export default function ChecklistPanel({
                 onClick={() => handleDelete(item.id)}
                 className="text-xs shrink-0 cursor-pointer text-[var(--muted)] hover:text-red-600 transition-colors"
               >
-                Remove
+                {t("common.remove")}
               </button>
             </li>
           ))}
@@ -176,7 +178,7 @@ export default function ChecklistPanel({
 
       {progress.extras > 0 && (
         <p className="text-xs mt-3" style={{ color: "var(--muted)" }}>
-          {progress.extras} logged value(s) not on this list.
+          {t("checklist.extras", { count: progress.extras })}
         </p>
       )}
     </div>

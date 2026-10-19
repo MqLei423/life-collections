@@ -2,14 +2,16 @@
 
 import { useState } from "react";
 import type { FieldDef, FieldType } from "@/types/collection";
+import type { MessageKey } from "@/lib/i18n";
+import { useT } from "@/lib/i18n/client";
 
-const FIELD_TYPES: { value: FieldType; label: string }[] = [
-  { value: "text", label: "Text" },
-  { value: "number", label: "Number" },
-  { value: "date", label: "Date" },
-  { value: "select", label: "Select" },
-  { value: "rating", label: "Rating" },
-  { value: "location", label: "Location" },
+const FIELD_TYPES: { value: FieldType; label: MessageKey }[] = [
+  { value: "text", label: "fieldType.text" },
+  { value: "number", label: "fieldType.number" },
+  { value: "date", label: "fieldType.date" },
+  { value: "select", label: "fieldType.select" },
+  { value: "rating", label: "fieldType.rating" },
+  { value: "location", label: "fieldType.location" },
 ];
 
 // Convert any label (incl. non-English) into a valid, unique key.
@@ -35,6 +37,7 @@ interface Props {
 }
 
 export default function FieldSchemaBuilder({ fields, onChange }: Props) {
+  const t = useT();
   const [newLabel, setNewLabel] = useState("");
   const [newType, setNewType] = useState<FieldType>("text");
 
@@ -83,20 +86,20 @@ export default function FieldSchemaBuilder({ fields, onChange }: Props) {
             <div>
               <span className="font-medium text-sm" style={{ color: "var(--foreground)" }}>{f.label}</span>
               <span className="ml-2 text-xs" style={{ color: "var(--muted)" }}>
-                {FIELD_TYPES.find((t) => t.value === f.type)?.label}
+                {t(FIELD_TYPES.find((ft) => ft.value === f.type)?.label ?? "fieldType.text")}
               </span>
             </div>
             <button
               onClick={() => removeField(f.key)}
               className="text-xs text-red-400 hover:text-red-600 transition-colors"
             >
-              Remove
+              {t("common.remove")}
             </button>
           </div>
           {f.type === "select" && (
             <input
               className="px-2 py-1 text-sm"
-              placeholder="Options, comma-separated, e.g. Economy, Business, First"
+              placeholder={t("fields.optionsPlaceholder")}
               defaultValue={f.options?.join(", ")}
               onBlur={(e) => updateOptions(f.key, e.target.value)}
             />
@@ -108,7 +111,7 @@ export default function FieldSchemaBuilder({ fields, onChange }: Props) {
       <div className="flex gap-2">
         <input
           className="px-3 py-2 flex-1 text-sm"
-          placeholder="Field name, e.g. Date / Rating"
+          placeholder={t("fields.namePlaceholder")}
           value={newLabel}
           onChange={(e) => setNewLabel(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && addField()}
@@ -118,9 +121,9 @@ export default function FieldSchemaBuilder({ fields, onChange }: Props) {
           value={newType}
           onChange={(e) => setNewType(e.target.value as FieldType)}
         >
-          {FIELD_TYPES.map((t) => (
-            <option key={t.value} value={t.value}>
-              {t.label}
+          {FIELD_TYPES.map((ft) => (
+            <option key={ft.value} value={ft.value}>
+              {t(ft.label)}
             </option>
           ))}
         </select>
@@ -128,7 +131,7 @@ export default function FieldSchemaBuilder({ fields, onChange }: Props) {
           onClick={addField}
           className="btn-primary cursor-pointer"
         >
-          Add
+          {t("common.add")}
         </button>
       </div>
     </div>

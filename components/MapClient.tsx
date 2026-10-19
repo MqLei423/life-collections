@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { useMemo, useState } from "react";
 import type { MapPoint } from "@/types/map";
+import { useT } from "@/lib/i18n/client";
 
 interface FlatGroup {
   id: string;
@@ -12,11 +13,7 @@ interface FlatGroup {
 
 const MapView = dynamic(() => import("@/components/MapView"), {
   ssr: false,
-  loading: () => (
-    <div className="flex items-center justify-center h-full">
-      <span style={{ color: "var(--muted)" }}>Loading map…</span>
-    </div>
-  ),
+  loading: () => <MapLoading />,
 });
 
 function descendantsOf(
@@ -43,6 +40,15 @@ function ChevronDown({ size = 12, style }: { size?: number; style?: React.CSSPro
 
 const UNGROUPED = "__ungrouped";
 
+function MapLoading() {
+  const t = useT();
+  return (
+    <div className="flex items-center justify-center h-full">
+      <span style={{ color: "var(--muted)" }}>{t("map.loading")}</span>
+    </div>
+  );
+}
+
 export default function MapClient({
   points,
   groups,
@@ -50,6 +56,7 @@ export default function MapClient({
   points: MapPoint[];
   groups: FlatGroup[];
 }) {
+  const t = useT();
   const childrenByParent = useMemo(() => {
     const m = new Map<string, string[]>();
     for (const g of groups) {
@@ -188,7 +195,7 @@ export default function MapClient({
               className="font-display text-sm font-semibold"
               style={{ color: "var(--foreground)" }}
             >
-              Filter
+              {t("map.filter")}
             </span>
             <ChevronDown
               size={13}
@@ -212,7 +219,7 @@ export default function MapClient({
                   className="nav-link text-xs"
                   style={{ color: "var(--accent)" }}
                 >
-                  Select all
+                  {t("map.selectAll")}
                 </button>
               </div>
 
@@ -227,7 +234,7 @@ export default function MapClient({
                   onChange={() => toggleKey(UNGROUPED)}
                   style={{ accentColor: "var(--accent)", flexShrink: 0 }}
                 />
-                <span style={{ color: "var(--muted)" }}>Ungrouped</span>
+                <span style={{ color: "var(--muted)" }}>{t("common.ungrouped")}</span>
               </label>
 
               <div
@@ -238,7 +245,7 @@ export default function MapClient({
                   letterSpacing: "0.01em",
                 }}
               >
-                {visiblePoints.length} shown
+                {t("map.shown", { count: visiblePoints.length })}
               </div>
             </div>
           )}

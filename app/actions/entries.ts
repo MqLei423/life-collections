@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import type { FieldDef } from "@/types/collection";
 import { requireOwnedCollection } from "@/lib/owner";
 import type { Prisma } from "@prisma/client";
+import { getT } from "@/lib/i18n/server";
 
 async function cleanEntryData(
   collectionId: string,
@@ -14,7 +15,7 @@ async function cleanEntryData(
     where: { id: collectionId },
   });
   if (!collection) {
-    return { error: "Collection not found" };
+    return { error: (await getT())("errors.collectionNotFound") };
   }
 
   const fields = collection.fieldSchema as unknown as FieldDef[];
@@ -64,7 +65,7 @@ export async function updateEntry(input: {
     data: { data: cleaned.data as Prisma.InputJsonObject },
   });
 
-  if (result.count === 0) return { error: "Entry not found" };
+  if (result.count === 0) return { error: (await getT())("errors.entryNotFound") };
 
   revalidatePath(`/collections/${input.collectionId}`);
   revalidatePath("/map");

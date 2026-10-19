@@ -1,12 +1,13 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { loginWithGoogle, loginWithGitHub } from "@/app/actions/auth";
-
+import { getT } from "@/lib/i18n/server";
 
 export default async function LoginPage() {
   // Already signed in? Skip the login page.
   const session = await auth();
   if (session?.user) redirect("/collections");
+  const t = await getT();
 
   return (
     <div className="min-h-screen flex">
@@ -21,8 +22,7 @@ export default async function LoginPage() {
         <div className="text-white/90 px-12 max-w-md">
           <h2 className="text-3xl font-bold mb-3">Life Collections</h2>
           <p className="text-white/70">
-            Track the things you collect through life — hotels, flights,
-            aircraft, and whatever else you chase.
+            {t("login.tagline")}
           </p>
         </div>
       </div>
@@ -34,10 +34,10 @@ export default async function LoginPage() {
             className="text-2xl font-semibold mb-2"
             style={{ color: "var(--foreground)" }}
           >
-            Welcome back
+            {t("login.welcome")}
           </h1>
           <p className="text-sm mb-8" style={{ color: "var(--muted)" }}>
-            Sign in to continue to your collections.
+            {t("login.subtitle")}
           </p>
 
           <form action={loginWithGoogle}>
@@ -47,7 +47,7 @@ export default async function LoginPage() {
               style={{ border: "1px solid var(--border)" }}
             >
               <GoogleIcon />
-              Continue with Google
+              {t("login.google")}
             </button>
           </form>
           <form action={loginWithGitHub} className="mt-3">
@@ -57,7 +57,7 @@ export default async function LoginPage() {
               style={{ border: "1px solid var(--border)" }}
             >
               <GitHubIcon />
-              Continue with GitHub
+              {t("login.github")}
             </button>
           </form>
         </div>
@@ -97,4 +97,7 @@ function GitHubIcon() {
   );
 }
 
-export const metadata = { title: "Sign in · Life Collections" };
+export async function generateMetadata() {
+  const t = await getT();
+  return { title: `${t("login.pageTitle")} · Life Collections` };
+}
