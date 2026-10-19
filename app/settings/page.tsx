@@ -1,12 +1,18 @@
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { logout } from "@/app/actions/auth";
 import ThemeToggle from "@/components/ThemeToggle";
+import LanguageSelect from "@/components/LanguageSelect";
+import { DEFAULT_LOCALE, LOCALE_COOKIE, isLocale } from "@/lib/locale";
 
 export default async function SettingsPage() {
   const session = await auth();
   if (!session?.user) redirect("/login");
   const user = session.user;
+
+  const savedLocale = (await cookies()).get(LOCALE_COOKIE)?.value;
+  const locale = isLocale(savedLocale) ? savedLocale : DEFAULT_LOCALE;
 
   return (
     <div className="max-w-2xl mx-auto p-8">
@@ -39,7 +45,7 @@ export default async function SettingsPage() {
       </section>
 
       <section
-        className="rounded-xl p-6 mb-10"
+        className="rounded-xl p-6 mb-6"
         style={{ background: "var(--card)", border: "1px solid var(--border)" }}
       >
         <h2 className="font-display text-lg font-semibold mb-4">Appearance</h2>
@@ -51,6 +57,22 @@ export default async function SettingsPage() {
             </p>
           </div>
           <ThemeToggle />
+        </div>
+      </section>
+
+      <section
+        className="rounded-xl p-6 mb-10"
+        style={{ background: "var(--card)", border: "1px solid var(--border)" }}
+      >
+        <h2 className="font-display text-lg font-semibold mb-4">Language</h2>
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <p className="font-medium">Display language</p>
+            <p className="text-sm" style={{ color: "var(--muted)" }}>
+              Choose the language used across the app.
+            </p>
+          </div>
+          <LanguageSelect initial={locale} />
         </div>
       </section>
 
