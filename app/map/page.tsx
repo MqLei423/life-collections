@@ -5,7 +5,12 @@ import type { FieldDef } from "@/types/collection";
 import type { MapPoint } from "@/types/map";
 import MapClient from "@/components/MapClient";
 
-export default async function MapPage() {
+export default async function MapPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ collection?: string }>;
+}) {
+  const { collection: collectionParam } = await searchParams;
   const session = await auth();
   if (!session?.user?.id) redirect("/login");
   const userId = session.user.id;
@@ -49,9 +54,20 @@ export default async function MapPage() {
     }
   }
 
+  // Only honour ?collection= if it is one of this user's collections
+  const focusCol = collections.find((c) => c.id === collectionParam);
+  const focusCollection = focusCol
+    ? { id: focusCol.id, name: focusCol.name }
+    : null;
+
   return (
     <div className="h-[calc(100vh-3.5rem)] relative">
-        <MapClient points={points} groups={groups} />
+        <MapClient
+          key={focusCollection?.id ?? "all"}
+          points={points}
+          groups={groups}
+          focusCollection={focusCollection}
+        />
     </div>
   );
 }

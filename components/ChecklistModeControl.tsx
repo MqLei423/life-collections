@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { setCollectionMode } from "@/app/actions/checklist";
 import type { FieldDef } from "@/types/collection";
@@ -59,6 +60,16 @@ export default function ChecklistModeControl({
           </button>
         ))}
       </div>
+
+      {fields.some((f) => f.type === "location") && (
+        <Link
+          href={`/map?collection=${collectionId}`}
+          className="px-3 py-1.5 rounded-lg text-sm transition-colors hover:text-[var(--foreground)]"
+          style={{ border: "1px solid var(--border)", color: "var(--muted)" }}
+        >
+          {t("mode.showOnMap")}
+        </Link>
+      )}
 
       {mode === "checklist" && (
         <label

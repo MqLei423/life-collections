@@ -35,13 +35,16 @@ export default async function CollectionDetailPage({
 
   const fields = collection.fieldSchema as unknown as FieldDef[];
 
-  const stats = computeStats(
-    t,
-    fields,
-    collection.entries.map((e) => ({
-      data: e.data as Record<string, unknown>,
-    }))
-  );
+  const stats =
+    collection.mode === "log"
+      ? computeStats(
+          t,
+          fields,
+          collection.entries.map((e) => ({
+            data: e.data as Record<string, unknown>,
+          }))
+        )
+      : [];
 
   const progress = computeChecklistProgress(
     collection.matchFieldKey,
@@ -108,9 +111,11 @@ export default async function CollectionDetailPage({
         </div>
       )}
 
-      <div className="mb-6">
-        <StatCards stats={stats} />
-      </div>
+      {collection.mode === "log" && (
+        <div className="mb-6">
+          <StatCards stats={stats} />
+        </div>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-6 items-start">
         {/* Left: entries table */}

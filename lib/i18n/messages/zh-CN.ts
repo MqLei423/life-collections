@@ -84,6 +84,7 @@ const zhCN: Messages = {
   "mode.checklist": "清单",
   "mode.collectingBy": "收集依据",
   "mode.noMatchableField": "没有文本或选项字段",
+  "mode.showOnMap": "在地图上查看此收藏",
 
   "checklist.title": "清单",
   "checklist.pickField": "在上方选择一个文本或选项字段，开始按清单收集。",
@@ -117,6 +118,7 @@ const zhCN: Messages = {
   "map.filter": "筛选",
   "map.selectAll": "全选",
   "map.shown": "显示 {count} 个",
+  "map.onlyCollection": "仅显示一个收藏",
 
   "errors.nameEmpty": "名称不能为空",
   "errors.noFields": "请至少添加一个字段",

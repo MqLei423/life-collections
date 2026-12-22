@@ -52,9 +52,11 @@ function MapLoading() {
 export default function MapClient({
   points,
   groups,
+  focusCollection: initialFocus,
 }: {
   points: MapPoint[];
   groups: FlatGroup[];
+  focusCollection: { id: string; name: string } | null;
 }) {
   const t = useT();
   const childrenByParent = useMemo(() => {
@@ -73,7 +75,9 @@ export default function MapClient({
   const [shown, setShown] = useState<Set<string>>(
     () => new Set<string>([...groups.map((g) => g.id), UNGROUPED])
   );
-  const [panelOpen, setPanelOpen] = useState(false);
+  // When set (via /map?collection=), only this collection's points are shown
+  const [focus, setFocus] = useState(initialFocus);
+  const [panelOpen, setPanelOpen] = useState(initialFocus !== null);
   const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(() => {
     const parentIds = new Set(groups.filter((g) => g.parentId).map((g) => g.parentId!));
     return new Set(groups.filter((g) => parentIds.has(g.id)).map((g) => g.id));
@@ -100,7 +104,13 @@ export default function MapClient({
     });
   }
 
+  function clearFocus() {
+    setFocus(null);
+    window.history.replaceState(null, "", "/map");
+  }
+
   function showAll() {
+    clearFocus();
     setShown(new Set<string>([...groups.map((g) => g.id), UNGROUPED]));
   }
 
@@ -116,9 +126,13 @@ export default function MapClient({
   const visiblePoints = useMemo(
     () =>
       points.filter((p) =>
-        p.groupId ? shown.has(p.groupId) : shown.has(UNGROUPED)
+        focus
+          ? p.collectionId === focus.id
+          : p.groupId
+            ? shown.has(p.groupId)
+            : shown.has(UNGROUPED)
       ),
-    [points, shown]
+    [points, shown, focus]
   );
 
   const roots = groups.filter((g) => g.parentId === null);
@@ -173,7 +187,7 @@ export default function MapClient({
   return (
     // isolate keeps Leaflet's internal z-indexes (400+) from rising above the sticky nav
     <div className="relative h-full isolate">
-      {groups.length > 0 && (
+      {(groups.length > 0 || focus) && (
         <div
           className="absolute top-3 right-3 rounded-xl shadow-lg"
           style={{
@@ -223,19 +237,38 @@ export default function MapClient({
                 </button>
               </div>
 
-              {roots.map((g) => renderRow(g, 0))}
+              {focus ? (
+                <>
+                  <div className="text-xs mb-1" style={{ color: "var(--muted)" }}>
+                    {t("map.onlyCollection")}
+                  </div>
+                  <label className="flex items-center gap-2 py-1 text-sm cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked
+                      onChange={clearFocus}
+                      style={{ accentColor: "var(--accent)", flexShrink: 0 }}
+                    />
+                    <span style={{ color: "var(--foreground)" }}>{focus.name}</span>
+                  </label>
+                </>
+              ) : (
+                <>
+                  {roots.map((g) => renderRow(g, 0))}
 
-              <label
-                className="flex items-center gap-2 py-1 text-sm cursor-pointer mt-0.5"
-              >
-                <input
-                  type="checkbox"
-                  checked={shown.has(UNGROUPED)}
-                  onChange={() => toggleKey(UNGROUPED)}
-                  style={{ accentColor: "var(--accent)", flexShrink: 0 }}
-                />
-                <span style={{ color: "var(--muted)" }}>{t("common.ungrouped")}</span>
-              </label>
+                  <label
+                    className="flex items-center gap-2 py-1 text-sm cursor-pointer mt-0.5"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={shown.has(UNGROUPED)}
+                      onChange={() => toggleKey(UNGROUPED)}
+                      style={{ accentColor: "var(--accent)", flexShrink: 0 }}
+                    />
+                    <span style={{ color: "var(--muted)" }}>{t("common.ungrouped")}</span>
+                  </label>
+                </>
+              )}
 
               <div
                 className="text-xs mt-2 pt-2"

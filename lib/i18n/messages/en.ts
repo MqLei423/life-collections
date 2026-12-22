@@ -84,6 +84,7 @@ const en = {
   "mode.checklist": "Checklist",
   "mode.collectingBy": "Collecting by",
   "mode.noMatchableField": "No text/select field",
+  "mode.showOnMap": "Show this collection on map",
 
   "checklist.title": "Checklist",
   "checklist.pickField": "Pick a text or select field above to start collecting against a checklist.",
@@ -117,6 +118,7 @@ const en = {
   "map.filter": "Filter",
   "map.selectAll": "Select all",
   "map.shown": "{count} shown",
+  "map.onlyCollection": "Showing one collection",
 
   "errors.nameEmpty": "Name cannot be empty",
   "errors.noFields": "Add at least one field",
