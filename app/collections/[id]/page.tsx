@@ -117,7 +117,7 @@ export default async function CollectionDetailPage({
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-6 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_auto] gap-6 items-start">
         {/* Left: entries table */}
         <div
           className="overflow-x-auto bg-[var(--card)] rounded-2xl"

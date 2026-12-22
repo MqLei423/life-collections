@@ -100,6 +100,7 @@ const en = {
   "entries.empty": "No entries yet. Add your first one on the right.",
   "entries.edit": "Edit",
   "entries.close": "Close",
+  "entries.minimize": "Minimize",
   "entries.saveChanges": "Save changes",
   "entries.confirmDelete": "Delete this entry?",
   "entries.selectPlaceholder": "-- select --",

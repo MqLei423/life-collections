@@ -100,6 +100,7 @@ const zhCN: Messages = {
   "entries.empty": "还没有记录，在右侧添加第一条吧。",
   "entries.edit": "编辑",
   "entries.close": "关闭",
+  "entries.minimize": "收起",
   "entries.saveChanges": "保存更改",
   "entries.confirmDelete": "删除这条记录？",
   "entries.selectPlaceholder": "-- 请选择 --",
