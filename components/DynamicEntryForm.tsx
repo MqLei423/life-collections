@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createEntry } from "@/app/actions/entries";
 import type { FieldDef } from "@/types/collection";
 import LocationInput from "@/components/LocationInput";
 import type { LocationValue } from "@/types/collection";
 import { useT } from "@/lib/i18n/client";
+import Collapsible, { COLLAPSE_MS } from "@/components/Collapsible";
 
 interface Props {
   collectionId: string;
@@ -20,19 +21,6 @@ export default function DynamicEntryForm({ collectionId, fields }: Props) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [open, setOpen] = useState(false);
-  // True while the open/close transition runs
-  const [animating, setAnimating] = useState(false);
-
-  useEffect(() => {
-    if (!animating) return;
-    const id = setTimeout(() => setAnimating(false), DURATION);
-    return () => clearTimeout(id);
-  }, [animating]);
-
-  function toggle(next: boolean) {
-    setAnimating(true);
-    setOpen(next);
-  }
 
   function setValue(key: string, value: unknown) {
     setData((prev) => ({ ...prev, [key]: value }));
@@ -52,80 +40,64 @@ export default function DynamicEntryForm({ collectionId, fields }: Props) {
     router.refresh();
   }
 
-  // Clip a section only while it is hidden or moving, so the "+" hover
-  // shadow and the location dropdown aren't cut off at rest.
-  const clip = !open || animating ? "overflow-hidden" : "";
-  const rows = (shown: boolean) => ({
-    display: "grid",
-    gridTemplateRows: shown ? "1fr" : "0fr",
-    opacity: shown ? 1 : 0,
-    transition: `grid-template-rows ${DURATION}ms ease, opacity ${DURATION}ms ease`,
-  });
-
   return (
     <div
       className={`ml-auto ${open ? "w-full lg:w-[340px]" : "w-11"}`}
-      style={{ transition: `width ${DURATION}ms ease` }}
+      style={{ transition: `width ${COLLAPSE_MS}ms ease` }}
     >
       {/* Collapsed: a "+" button */}
-      <div style={rows(!open)} inert={open}>
-        <div className={`min-h-0 ${open || animating ? "overflow-hidden" : ""}`}>
-          <button
-            type="button"
-            onClick={() => toggle(true)}
-            aria-label={t("entries.addTitle")}
-            title={t("entries.addTitle")}
-            className="add-entry-fab"
-          >
-            <PlusIcon />
-          </button>
-        </div>
-      </div>
+      <Collapsible open={!open}>
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          aria-label={t("entries.addTitle")}
+          title={t("entries.addTitle")}
+          className="add-entry-fab"
+        >
+          <PlusIcon />
+        </button>
+      </Collapsible>
 
       {/* Expanded: the form */}
-      <div style={rows(open)} inert={!open}>
-        <div className={`min-h-0 ${clip}`}>
-          <div className="w-full lg:w-[340px] bg-[var(--card)] rounded-2xl p-5 space-y-4" style={{ border: "1px solid var(--border)" }}>
-            <div className="flex items-center justify-between">
-              <h2 className="font-display text-lg font-semibold" style={{ color: "var(--foreground)" }}>{t("entries.addTitle")}</h2>
-              <button
-                type="button"
-                onClick={() => toggle(false)}
-                aria-label={t("entries.minimize")}
-                title={t("entries.minimize")}
-                className="flex items-center justify-center w-7 h-7 rounded-md transition-colors hover:bg-[var(--border)]"
-                style={{ color: "var(--muted)" }}
-              >
-                <MinusIcon />
-              </button>
-            </div>
-
-            {fields.map((f) => (
-              <FieldInput
-                key={f.key}
-                field={f}
-                value={data[f.key]}
-                onChange={(v) => setValue(f.key, v)}
-              />
-            ))}
-
-            {error && <p className="text-sm text-red-500">{error}</p>}
-
+      <Collapsible open={open}>
+        <div className="w-full lg:w-[340px] bg-[var(--card)] rounded-2xl p-5 space-y-4" style={{ border: "1px solid var(--border)" }}>
+          <div className="flex items-center justify-between">
+            <h2 className="font-display text-lg font-semibold" style={{ color: "var(--foreground)" }}>{t("entries.addTitle")}</h2>
             <button
-              onClick={handleSubmit}
-              disabled={saving}
-              className="btn-primary"
+              type="button"
+              onClick={() => setOpen(false)}
+              aria-label={t("entries.minimize")}
+              title={t("entries.minimize")}
+              className="flex items-center justify-center w-7 h-7 rounded-md transition-colors hover:bg-[var(--border)]"
+              style={{ color: "var(--muted)" }}
             >
-              {saving ? t("common.saving") : t("common.add")}
+              <MinusIcon />
             </button>
           </div>
+
+          {fields.map((f) => (
+            <FieldInput
+              key={f.key}
+              field={f}
+              value={data[f.key]}
+              onChange={(v) => setValue(f.key, v)}
+            />
+          ))}
+
+          {error && <p className="text-sm text-red-500">{error}</p>}
+
+          <button
+            onClick={handleSubmit}
+            disabled={saving}
+            className="btn-primary"
+          >
+            {saving ? t("common.saving") : t("common.add")}
+          </button>
         </div>
-      </div>
+      </Collapsible>
     </div>
   );
 }
-
-const DURATION = 300;
 
 function PlusIcon() {
   return (

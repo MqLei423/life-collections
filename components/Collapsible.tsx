@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-const DURATION = 300;
+export const COLLAPSE_MS = 300;
 
 // Animates its children open/closed by height. Children are not rendered
 // until the first time `open` is true, then kept mounted so closing can animate.
@@ -42,7 +42,7 @@ export default function Collapsible({
 
   useEffect(() => {
     if (animKey === 0) return;
-    const id = setTimeout(() => setAnimating(false), DURATION);
+    const id = setTimeout(() => setAnimating(false), COLLAPSE_MS);
     return () => clearTimeout(id);
   }, [animKey]);
 
@@ -55,7 +55,7 @@ export default function Collapsible({
         display: "grid",
         gridTemplateRows: shown ? "1fr" : "0fr",
         opacity: shown ? 1 : 0,
-        transition: `grid-template-rows ${DURATION}ms ease, opacity ${DURATION}ms ease`,
+        transition: `grid-template-rows ${COLLAPSE_MS}ms ease, opacity ${COLLAPSE_MS}ms ease`,
       }}
     >
       <div className={`min-h-0 ${!shown || animating ? "overflow-hidden" : ""}`}>

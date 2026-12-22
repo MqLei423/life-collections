@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { useCallback, useMemo, useState } from "react";
 import type { MapPoint } from "@/types/map";
 import { useT } from "@/lib/i18n/client";
+import Collapsible, { COLLAPSE_MS } from "@/components/Collapsible";
 
 interface FlatGroup {
   id: string;
@@ -40,7 +41,6 @@ function ChevronDown({ size = 12, style }: { size?: number; style?: React.CSSPro
 
 const UNGROUPED = "__ungrouped";
 const PANEL_MIN_WIDTH = 190;
-const PANEL_ANIM_MS = 300;
 
 function MapLoading() {
   const t = useT();
@@ -205,7 +205,7 @@ export default function MapClient({
             background: "var(--card)",
             border: "1px solid var(--border)",
             width: (panelOpen ? bodyWidth : PANEL_MIN_WIDTH) + 2,
-            transition: `width ${PANEL_ANIM_MS}ms ease`,
+            transition: `width ${COLLAPSE_MS}ms ease`,
             zIndex: 1000,
           }}
         >
@@ -231,84 +231,74 @@ export default function MapClient({
           </div>
 
           {/* Body */}
-          <div
-            inert={!panelOpen}
-            style={{
-              display: "grid",
-              gridTemplateRows: panelOpen ? "1fr" : "0fr",
-              opacity: panelOpen ? 1 : 0,
-              transition: `grid-template-rows ${PANEL_ANIM_MS}ms ease, opacity ${PANEL_ANIM_MS}ms ease`,
-            }}
-          >
-            <div className="min-h-0 overflow-hidden">
+          <Collapsible open={panelOpen}>
+            <div
+              ref={bodyRef}
+              className="px-3 pb-3 max-h-[60vh] overflow-auto"
+              style={{
+                width: "max-content",
+                minWidth: PANEL_MIN_WIDTH,
+                borderTop: "1px solid var(--border)",
+              }}
+            >
+              <div className="flex justify-end pt-2 mb-0.5">
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    showAll();
+                  }}
+                  className="nav-link text-xs"
+                  style={{ color: "var(--accent)" }}
+                >
+                  {t("map.selectAll")}
+                </button>
+              </div>
+
+              {focus ? (
+                <>
+                  <div className="text-xs mb-1" style={{ color: "var(--muted)" }}>
+                    {t("map.onlyCollection")}
+                  </div>
+                  <label className="flex items-center gap-2 py-1 text-sm cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked
+                      onChange={clearFocus}
+                      style={{ accentColor: "var(--accent)", flexShrink: 0 }}
+                    />
+                    <span style={{ color: "var(--foreground)" }}>{focus.name}</span>
+                  </label>
+                </>
+              ) : (
+                <>
+                  {roots.map((g) => renderRow(g, 0))}
+
+                  <label
+                    className="flex items-center gap-2 py-1 text-sm cursor-pointer mt-0.5"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={shown.has(UNGROUPED)}
+                      onChange={() => toggleKey(UNGROUPED)}
+                      style={{ accentColor: "var(--accent)", flexShrink: 0 }}
+                    />
+                    <span style={{ color: "var(--muted)" }}>{t("common.ungrouped")}</span>
+                  </label>
+                </>
+              )}
+
               <div
-                ref={bodyRef}
-                className="px-3 pb-3 max-h-[60vh] overflow-auto"
+                className="text-xs mt-2 pt-2"
                 style={{
-                  width: "max-content",
-                  minWidth: PANEL_MIN_WIDTH,
+                  color: "var(--muted)",
                   borderTop: "1px solid var(--border)",
+                  letterSpacing: "0.01em",
                 }}
               >
-                <div className="flex justify-end pt-2 mb-0.5">
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      showAll();
-                    }}
-                    className="nav-link text-xs"
-                    style={{ color: "var(--accent)" }}
-                  >
-                    {t("map.selectAll")}
-                  </button>
-                </div>
-
-                {focus ? (
-                  <>
-                    <div className="text-xs mb-1" style={{ color: "var(--muted)" }}>
-                      {t("map.onlyCollection")}
-                    </div>
-                    <label className="flex items-center gap-2 py-1 text-sm cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked
-                        onChange={clearFocus}
-                        style={{ accentColor: "var(--accent)", flexShrink: 0 }}
-                      />
-                      <span style={{ color: "var(--foreground)" }}>{focus.name}</span>
-                    </label>
-                  </>
-                ) : (
-                  <>
-                    {roots.map((g) => renderRow(g, 0))}
-
-                    <label
-                      className="flex items-center gap-2 py-1 text-sm cursor-pointer mt-0.5"
-                    >
-                      <input
-                        type="checkbox"
-                        checked={shown.has(UNGROUPED)}
-                        onChange={() => toggleKey(UNGROUPED)}
-                        style={{ accentColor: "var(--accent)", flexShrink: 0 }}
-                      />
-                      <span style={{ color: "var(--muted)" }}>{t("common.ungrouped")}</span>
-                    </label>
-                  </>
-                )}
-
-                <div
-                  className="text-xs mt-2 pt-2"
-                  style={{
-                    color: "var(--muted)",
-                    borderTop: "1px solid var(--border)",
-                    letterSpacing: "0.01em",
-                  }}
-                >
-                  {t("map.shown", { count: visiblePoints.length })}
-                </div>
+                {t("map.shown", { count: visiblePoints.length })}
               </div>
             </div>
-          </div>
+          </Collapsible>
         </div>
       )}
 
