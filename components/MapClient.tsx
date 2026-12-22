@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import type { MapPoint } from "@/types/map";
 import { useT } from "@/lib/i18n/client";
 
@@ -39,6 +39,8 @@ function ChevronDown({ size = 12, style }: { size?: number; style?: React.CSSPro
 }
 
 const UNGROUPED = "__ungrouped";
+const PANEL_MIN_WIDTH = 190;
+const PANEL_ANIM_MS = 300;
 
 function MapLoading() {
   const t = useT();
@@ -78,6 +80,15 @@ export default function MapClient({
   // When set (via /map?collection=), only this collection's points are shown
   const [focus, setFocus] = useState(initialFocus);
   const [panelOpen, setPanelOpen] = useState(initialFocus !== null);
+  // Natural width of the panel body, so the panel can animate between
+  // its closed width and that width
+  const [bodyWidth, setBodyWidth] = useState(PANEL_MIN_WIDTH);
+  const bodyRef = useCallback((el: HTMLDivElement | null) => {
+    if (!el) return;
+    const ro = new ResizeObserver(() => setBodyWidth(el.offsetWidth));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(() => {
     const parentIds = new Set(groups.filter((g) => g.parentId).map((g) => g.parentId!));
     return new Set(groups.filter((g) => parentIds.has(g.id)).map((g) => g.id));
@@ -193,16 +204,14 @@ export default function MapClient({
           style={{
             background: "var(--card)",
             border: "1px solid var(--border)",
-            minWidth: 190,
+            width: (panelOpen ? bodyWidth : PANEL_MIN_WIDTH) + 2,
+            transition: `width ${PANEL_ANIM_MS}ms ease`,
             zIndex: 1000,
           }}
         >
           {/* Header — click to collapse */}
           <div
             className="flex items-center justify-between px-3 py-2.5 cursor-pointer select-none"
-            style={{
-              borderBottom: panelOpen ? "1px solid var(--border)" : undefined,
-            }}
             onClick={() => setPanelOpen((o) => !o)}
           >
             <span
@@ -222,66 +231,84 @@ export default function MapClient({
           </div>
 
           {/* Body */}
-          {panelOpen && (
-            <div className="px-3 pb-3 max-h-[60vh] overflow-auto">
-              <div className="flex justify-end pt-2 mb-0.5">
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    showAll();
-                  }}
-                  className="nav-link text-xs"
-                  style={{ color: "var(--accent)" }}
-                >
-                  {t("map.selectAll")}
-                </button>
-              </div>
-
-              {focus ? (
-                <>
-                  <div className="text-xs mb-1" style={{ color: "var(--muted)" }}>
-                    {t("map.onlyCollection")}
-                  </div>
-                  <label className="flex items-center gap-2 py-1 text-sm cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked
-                      onChange={clearFocus}
-                      style={{ accentColor: "var(--accent)", flexShrink: 0 }}
-                    />
-                    <span style={{ color: "var(--foreground)" }}>{focus.name}</span>
-                  </label>
-                </>
-              ) : (
-                <>
-                  {roots.map((g) => renderRow(g, 0))}
-
-                  <label
-                    className="flex items-center gap-2 py-1 text-sm cursor-pointer mt-0.5"
-                  >
-                    <input
-                      type="checkbox"
-                      checked={shown.has(UNGROUPED)}
-                      onChange={() => toggleKey(UNGROUPED)}
-                      style={{ accentColor: "var(--accent)", flexShrink: 0 }}
-                    />
-                    <span style={{ color: "var(--muted)" }}>{t("common.ungrouped")}</span>
-                  </label>
-                </>
-              )}
-
+          <div
+            inert={!panelOpen}
+            style={{
+              display: "grid",
+              gridTemplateRows: panelOpen ? "1fr" : "0fr",
+              opacity: panelOpen ? 1 : 0,
+              transition: `grid-template-rows ${PANEL_ANIM_MS}ms ease, opacity ${PANEL_ANIM_MS}ms ease`,
+            }}
+          >
+            <div className="min-h-0 overflow-hidden">
               <div
-                className="text-xs mt-2 pt-2"
+                ref={bodyRef}
+                className="px-3 pb-3 max-h-[60vh] overflow-auto"
                 style={{
-                  color: "var(--muted)",
+                  width: "max-content",
+                  minWidth: PANEL_MIN_WIDTH,
                   borderTop: "1px solid var(--border)",
-                  letterSpacing: "0.01em",
                 }}
               >
-                {t("map.shown", { count: visiblePoints.length })}
+                <div className="flex justify-end pt-2 mb-0.5">
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      showAll();
+                    }}
+                    className="nav-link text-xs"
+                    style={{ color: "var(--accent)" }}
+                  >
+                    {t("map.selectAll")}
+                  </button>
+                </div>
+
+                {focus ? (
+                  <>
+                    <div className="text-xs mb-1" style={{ color: "var(--muted)" }}>
+                      {t("map.onlyCollection")}
+                    </div>
+                    <label className="flex items-center gap-2 py-1 text-sm cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked
+                        onChange={clearFocus}
+                        style={{ accentColor: "var(--accent)", flexShrink: 0 }}
+                      />
+                      <span style={{ color: "var(--foreground)" }}>{focus.name}</span>
+                    </label>
+                  </>
+                ) : (
+                  <>
+                    {roots.map((g) => renderRow(g, 0))}
+
+                    <label
+                      className="flex items-center gap-2 py-1 text-sm cursor-pointer mt-0.5"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={shown.has(UNGROUPED)}
+                        onChange={() => toggleKey(UNGROUPED)}
+                        style={{ accentColor: "var(--accent)", flexShrink: 0 }}
+                      />
+                      <span style={{ color: "var(--muted)" }}>{t("common.ungrouped")}</span>
+                    </label>
+                  </>
+                )}
+
+                <div
+                  className="text-xs mt-2 pt-2"
+                  style={{
+                    color: "var(--muted)",
+                    borderTop: "1px solid var(--border)",
+                    letterSpacing: "0.01em",
+                  }}
+                >
+                  {t("map.shown", { count: visiblePoints.length })}
+                </div>
               </div>
             </div>
-          )}
+          </div>
         </div>
       )}
 

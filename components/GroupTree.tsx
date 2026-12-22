@@ -252,20 +252,16 @@ export default function GroupTree({
   return (
     <div>
       {tree.length > 0 && (
-        <div className="flex justify-end gap-4 mb-3">
+        <div className="flex justify-end mb-3">
+          {/* Anything open → offer to collapse; otherwise offer to expand */}
           <button
-            onClick={expandAll}
+            onClick={expanded.size > 0 ? collapseAll : expandAll}
             className="nav-link text-xs cursor-pointer"
             style={{ color: "var(--accent)" }}
           >
-            {t("collections.expandAll")}
-          </button>
-          <button
-            onClick={collapseAll}
-            className="nav-link text-xs cursor-pointer"
-            style={{ color: "var(--accent)" }}
-          >
-            {t("collections.collapseAll")}
+            {expanded.size > 0
+              ? t("collections.collapseAll")
+              : t("collections.expandAll")}
           </button>
         </div>
       )}
