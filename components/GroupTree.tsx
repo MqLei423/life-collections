@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import CollectionCard from "@/components/CollectionCard";
+import Collapsible from "@/components/Collapsible";
 import { createGroup, deleteGroup, moveGroup } from "@/app/actions/groups";
 import { MAX_DEPTH } from "@/lib/groupTree";
 import { useT } from "@/lib/i18n/client";
@@ -124,7 +125,15 @@ export default function GroupTree({
             style={{ color: "var(--muted)" }}
             aria-label={isOpen ? t("collections.collapse") : t("collections.expand")}
           >
-            {isOpen ? "▾" : "▸"}
+            <span
+              className="inline-block"
+              style={{
+                transition: "transform 0.2s ease",
+                transform: isOpen ? "rotate(0deg)" : "rotate(-90deg)",
+              }}
+            >
+              ▾
+            </span>
           </button>
           <span
             className="text-xs font-semibold uppercase tracking-wide"
@@ -229,7 +238,7 @@ export default function GroupTree({
         )}
 
         {/* Body: collections + child groups, indented one level */}
-        {isOpen && (
+        <Collapsible open={isOpen}>
           <div className="ml-6">
             {node.collections.length > 0 && (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 my-2">
@@ -244,7 +253,7 @@ export default function GroupTree({
             )}
             {node.children.map((child) => renderNode(child, depth + 1))}
           </div>
-        )}
+        </Collapsible>
       </div>
     );
   }
